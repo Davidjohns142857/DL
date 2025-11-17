@@ -1,0 +1,2429 @@
+\documentclass[titlepage,11pt]{article}
+% \documentclass[UTF8]{ctexart}
+\usepackage[T1]{fontenc}
+\usepackage{graphics,amsfonts,bm}
+\usepackage{amsmath}
+\usepackage{natbib}
+\usepackage{pdflscape}
+\usepackage{amssymb}
+\usepackage{rotating} 
+\usepackage{layout}
+\usepackage{epsfig}
+\usepackage{longtable}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{mdframed}
+\sloppy
+% \usepackage[pdftex,bookmarksnumbered]{hyperref}
+%\usepackage[bookmarksnumbered]{hyperref}
+% \usepackage{indentfirst}
+%\usepackage[UTF8]{ctex}
+%\usepackage{CJKutf8}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{hyperref}
+\bibliographystyle{plainnat}
+
+%\usepackage[numbers]{natbib}  % or use [authoryear] for name-year citations
+%\usepackage[style=apa,backend=biber,giveninits=true]{biblatex}
+%\usepackage{natbib}
+
+
+
+\usepackage{geometry}
+
+\usepackage{color}
+% \usepackage{algorithm}
+% \usepackage{algorithmic}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{amsmath}
+\usepackage{tikz}
+\usetikzlibrary{shapes.geometric,arrows,positioning,arrows.meta}
+%\usepackage{optidef}
+%%%%\usepackage[short]{optidef}
+
+\usepackage{subcaption}
+\renewcommand{\thesubfigure}{\Alph{subfigure}}
+
+%\usepackage{tkz-euclide}
+%\usepackage{pgfplots}
+%\usetikzlibrary{arrows.meta}
+
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{titlesec}
+\titleformat*{\subsection}{\itshape}
+\titleformat*{\subsubsection}{\itshape}
+
+%\usepackage{caption}
+%\captionsetup[table]{
+%  labelsep=newline,
+%  justification=justified,
+%  singlelinecheck=false,
+%  labelfont={bf}
+%}
+%% ÉèÖÃÖÐÎÄ×ÖÌå
+%\usepackage{fontspec}
+%\usepackage[slantfont, boldfont]{xeCJK}
+%\setCJKmainfont{Microsoft YaHei}
+%\setCJKmonofont{Source Code Pro}
+%\setCJKsansfont{YouYuan}
+
+\textheight 8.5in \textwidth 6.5in \voffset -0.6in \hoffset -0.7in
+%\flushbottom
+\begin{document}
+% \pgfplotsset{compat=1.16}
+\parskip 0.5em
+\baselineskip 20pt
+\newcommand{\N}{{\rm N}}
+\renewcommand{\thetable}{\arabic{table}}
+\renewcommand{\thesection}{\arabic{section}.}
+\renewcommand{\thesubsection}{\arabic{section}.\arabic{subsection}.}
+\renewcommand{\thesubsubsection}{\arabic{section}.\arabic{subsection}.\arabic{subsubsection}.}
+\renewcommand{\thefootnote}{\fnsymbol{footnote}}
+\newtheorem{prop}{Proposition}
+\renewcommand{\theprop}{\arabic{prop}:}
+\newcommand{\be}{\begin{equation}}
+\newcommand{\nd}{\end{equation}}
+\newcommand{\bea}{\begin{eqnarray}}
+\newcommand{\nda}{\end{eqnarray}}
+\newcommand{\bei}{\begin{itemize}}
+\newcommand{\ndi}{\end{itemize}}
+\newcommand{\itm}{\item}
+\newcommand{\p}{\partial}
+\newcommand{\nn}{\nonumber}
+
+
+\begin{titlepage}
+
+\title{\textbf{Deep Recursive Net}}
+
+\author{Hao Liu, Shangqing Yang, Yingzi Zhu
+\thanks{We would like to thank
+seminar participants from ....
+ \vspace{.1in}   % \hfill\break
+ \newline \noindent
+Send correspondence to Yingzi Zhu, Tsinghua University. Email:
+zhuyz@sem.tsinghua.edu.cn. }
+}
+
+\vspace{1.0in}
+\date{First version: June 2024\\Current version:   June, 2025}
+
+
+\maketitle
+
+
+
+
+
+\end{titlepage}
+
+
+
+
+
+\begin{center}
+
+\vspace{0.2in} {\bf  Deep Recursive Net} \vspace{0.3in}
+
+{\bf Abstract}
+
+\end{center}
+
+We propose a new computational method based on deep learning to solve an asset pricing model with leverage and default.
+We apply our method to Gomes and Schmid (2021), who use a grid based method to solve the model. It is widely recognized that the rational expectation solution to the model  suffers from multiple equilibria. Our method can potentially provide robust way to identify and examine the multiplicity of equilibrium due to the global solution method. 
+In addition, to solve the heterogeneous model, our method can be conveniently extended to accommodate for more state variables, which is crucial for examining the state variables in summarizing the high dimensional law of motion dynamics.
+
+
+\vspace{0.2in}
+
+
+~\\
+\noindent \textit{JEL Classification:} G12, G14, G15
+
+\noindent \textit{Keywords:} Deep Learning, Stochastic Discount
+Factor, Leverage, Credit Spread, Cross-sectional Returns,
+Predictability
+
+
+
+
+
+
+\newpage
+
+
+\renewcommand{\thefootnote}{\arabic{footnote}}
+
+
+
+\section{Introduction}
+
+As pointed out in \cite{bernanke1996financial}, to incorporate financial friction  within a general equilibrium model requires two elements of modelling. First is the heterogeneity of firms or consumers. In any model with a financial accelerator, the distribution of wealth (or net worth) affects the dynamics of the economy in a nontrivial way. Second is the endogenous  financial structure. Financial contracts and institutions are endogenous, so that results that hinge on arbitrary restrictions on financial  structure  are  suspect. However, models with these features pose computational challenges for two reasons. First, the heterogeneity requires the characterization of the law of motion for a cross-sectional distribution  and its dynamics, which is high-dimensional. Second, the existence of  multiplicity of rational equilibrium pose challenge for local methods (such as log-linear approximation). 
+
+We propose a new computational method based on deep learning to solve a dynamic equilibrium model with heterogeneous firms and endogenous capital structure. We apply the deep learning method to the model of
+ Gomes and Schmid (2021), which is solved  using a grid based method. 
+ 
+ 
+ It is widely recognized that the rational expectation solution to the model  suffers from multiple equilibria. Our method can potentially provide robust way to identify and examine the multiplicity of equilibrium due to the global solution method. 
+In addition, to solve the heterogeneous model, our method can be conveniently extended to accommodate for more state variables, which is crucial for examining the state variables in summarizing the high dimensional law of motion dynamics.
+%Leverage is a major driver of risk exposure and a key contributor to macroeconomic fluctuations. Leverage pushes
+%many corporations to default during downturns, often with substantial losses.
+%Expectations of such losses affect the pricing of corporate debt, the issuance
+%of which is used to finance growth options and accelerate expansions. Debt-financed booms and debt-driven busts thus contribute to aggregate volatility
+%and are reflected in asset returns.
+%
+Gomes and Schmid (2021, GS) develop a general equilibrium model linking the pricing of stocks and corporate
+bonds to endogenous movements in corporate leverage and aggregate volatility.  Movements in leverage
+drives predictable
+variation in risk premia, and debt-financed growth generates a high value premium.
+Endogenous default produces countercyclical aggregate volatility and credit spread
+movements that are propagated to the real economy through their effects on investment and output. The cross-sectional heterogeneity in leverage ratio  potentially affect the expectation of future consumption path.
+An important component
+of our analysis involves dealing with the main computational difficulty of dynamic heterogeneous-agent models: in order to predict
+future consumption path, agents (consumers and firms) need to keep track of the evolution of the leverage ratio
+distribution.
+As in \cite{KrusellSmith1998}, GS apply the heuristic approximation for the cross-sectional state variables, which is high dimensional  due to the heterogeneity agents. The equilibrium is derived recursively by first positing an expected law of motion for the state variables and then ensuring consistency with the ex post realized law of motion.
+
+Given expectation of consumption path, we apply all-in-one operator by \cite{MMW2021} to solve for equity prices and bond prices, and obtain firm's policy functions, i.e., default barrier, optimal leverage ratio choice, and optimal investment choice. Given the policy function, and by assuming a 
+we can simulate the firms' behavior 
+In contrast to \cite{KrusellSmith1998}, we  approximate   aggregate variables, in our case the consumption and
+the capital stock, by a function of the 
+distribution of leverage ratio. Therefore, the
+agents in our equilibrium face manageable prediction problems
+since the distribution of leverage ratio is  approximated by  aggregate variable, ie,  consumption-capital ratio. 
+%Furthermore, this finding is remarkably robust to changes in both parameter values and the specification of the model.
+
+We design a neural network architecture to recursively solve for the equilibrium asset price. In an exchange economy, Lucas (1978) demonstrates the uniqueness and stability of equilibrium. However, in a production economy such as that considered by Gomes and Schmid (2021), where agents’ (firms’) expectations influence production decisions and thereby affect consumption dynamics, uniqueness is no longer guaranteed.
+The advantage of our method is the robustness to deal with multiple equilibria.
+
+%As pointed by AGS2022
+The quest for computational methods that can jointly address the obstacles of  a high-dimensional state space, strong nonlinearities, and irregular state space geometries led to the development of a new branch of grid-free methods, which makes explicit use of machine learning to compute equilibria in economic models. Neural networks are particularly promising as they can handle high dimensional problems much better than classical function approximation. \cite{AGS2022}. In contrast, adaptive (sparse) grids, while able to approximate functions with local features, are inefficient on irregular domains, and Gaussian processes become prohibitively slow when using many training points \cite{AGS2022}. 
+\cite{KMR2024}  propose a neural network based estimation method, which integrate the Bayesian inference with the structure model solution.
+
+%For instance, the impact of aggregate nonlinearities on inequality can be evaluated with empirically estimated structural models. Ultimately, the appropriate solution method depends on the economic model at hand, and its determination requires expert knowledge of said model.
+
+%\section{Introduction}
+%It is now well understood that leverage is a major driver of risk exposure and a key contributor to macroeconomic fluctuations. Leverage pushes many corporations to default during downturns, often with substantial losses. Expectations of such losses affect the pricing of corporate debt, the issuance of which is used to finance growth options and accelerate expansions. Debt-financed booms and debt-driven busts thus contribute to aggregate volatility and are reflected in asset returns, as the Great Recession of 2008 to 2009 has reminded us. Yet, developing a framework suitable to study the joint determination of firms' investment and leverage decisions, macroeconomic fluctuations, and risk premia on stocks and corporate bonds has proved challenging.
+%
+%We propose a new computational method based on deep learning to solve an asset pricing model with leverage and default.
+%The
+%model features heterogeneous firms making optimal investment and financing decisions and connects fluctuations in macroeconomic quantities and asset prices to
+%movements in the cross section of firms.
+%Gomes and Schmid (2021) use a grid based method to solve the model, but their method suffers from several drawbacks. First , their
+%solution is subject to multiple equilibria due to
+%non-uniqueness of stochastic discount factors (SDF). Specifically, the equilibrium depends on SDF which is consumption based in the model.
+%consistent with the consumption model, there are multiple SDF. To resolve the issue, one need to
+%provide arbitrage bound to  the SDF to refine the equilibria. In our paper, by using a GAN network (Chen et al. 2021) and imposing the
+%arbitrage bound, we solve the multiple equilibria issue. Second, the grid based method suffers from curse of dimension, while
+%our method can be conveniently extended to accommodate for more state variables, while the traditional grid based method
+%suffers from curse of dimension.
+
+\section{Literature Review}
+
+
+%Our article involves two of the most important types of literature: Firstly, there is a type of macro finance model related to default and leverage, especially involving heterogeneous agents and endogenous decision-making issues; another category focuses on the solution of complex macroscopic models (represented by the HAM model), which is related to the creative methods designed in our work.
+
+%\subsection{Macro Literature}
+
+%\par\vspace{1em}
+%\textcite{GomesSchmid2021} construct a general equilibrium framework that explicitly links the cross-sectional distribution of heterogeneous firms with the time-series dynamics of asset prices. The model's core contribution is to show how empirically plausible movements in corporate leverage, driven by firm-level decisions, can endogenously generate realistic asset return behavior, including countercyclical risk premia and credit spreads. The model's key insight is that the cross-sectional distribution of firms, $\mu_t$, becomes a central state variable. During downturns, firms' leverage becomes countercyclically high, increasing the mass of firms near the default boundary. This endogenously raises aggregate consumption volatility and the market price of risk, generating high and volatile credit spreads and equity risk premia. The model demonstrates that endogenous leverage choices by heterogeneous firms are a fundamental driver of asset prices, successfully linking corporate finance to macroeconomics in a unified, quantitative framework. The model's core is a continuum of firms that differ in productivity, size, and leverage. The production function for firm $j$ at time $t$ is subject to both aggregate ($x_t$) and idiosyncratic ($z_{jt}$) shocks:
+%$$y_{jt} = \exp(x_t + z_{jt})k_{jt}$$
+%where $k_{jt}$ is the firm's capital stock. Both shocks follow persistent first-order autoregressive processes. This firm-level heterogeneity is crucial because the aggregate state of the economy, $s$, is not just the aggregate shock but the triplet $s = (x, \phi, \mu)$, where $\mu$ is the full cross-sectional distribution of firms. This means that the economy's risk characteristics and asset prices depend on the endogenous evolution of this firm distribution over time. Instead of smooth investment adjustments, firms in the model face discrete, "lumpy" investment opportunities. Each period, a firm has a chance to adopt a new project that scales its capital by a factor of $g$, but this requires an investment cost $i$ drawn from a distribution $H(i)$. A firm chooses to invest only if the investment cost is below an endogenous cutoff, $\bar{i}(b, z, \eta, s)$, which is determined by comparing the value of investing with the value of not investing. This investment rule, which is essentially a Tobin's q condition, is formalized in the firm's overall value function:
+%$$P(b,z,\eta,s)=\max\left\{0, \int %\max\{P^{0}(b,z,\eta,s),P^{I}(b,z,\eta,i,s)\}dH(i)\right\}$$
+%where $P^0$ and $P^I$ represent the values of inaction and investment, respectively. This setup creates realistic, lumpy firm growth and connects investment decisions to financial conditions. Firms' financing decisions are central to the model. They can finance investments with a mix of debt and equity, but issuing either is subject to proportional costs, $\kappa_b$ and $\kappa_e$. Debt is modeled as a consol bond that pays a coupon $\tilde{b}$ until a random expiration date, at which point it must be refinanced. Default is an optimal decision by equity holders, occurring when the value of their claim becomes negative. This implicitly defines a default boundary for the idiosyncratic productivity shock, $\bar{z}(k, \tilde{b}, \eta, s)$, where the equity value is zero:
+%$$V(k, \tilde{b}, \bar{z}(k, \tilde{b}, \eta, s), s) = 0$$
+% firm's choice of next period's leverage, $b'$, is made to maximize its continuation value, as shown in the Bellman equation of 
+%$$P^{0}(b,z,\eta,s)=\max_{b'}\{ (1+\chi_e\kappa_e)[\pi(b,z,s) + \eta[(1-\kappa_b)Q(b',z,s)-Q(b,z,s)]] $$
+%$$+ E_sM(s,s')\int\int_{\bar{z}(b',\eta',s')}P(b',z',\eta',s')N(dz'|z)\psi(d\eta')\}$$
+%This structure ensures that leverage is chosen endogenously, reflecting the trade-off between the tax benefits of debt and the costs of issuance and potential default. The model is closed by a representative household that owns all firms and makes consumption and savings decisions. Crucially, the household has Epstein-Zin recursive preferences, which disentangle the coefficient of relative risk aversion ($\gamma$) from the elasticity of intertemporal substitution ($\sigma$). The household's utility is given by:
+%$$U_t = \left\{ (1-\beta)C_t^{1-1/\sigma} + \beta E_t[U_{t+1}^{1-\gamma}]^{(1-1/\sigma)/(1-\gamma)} \right\}^{1/(1-1/\sigma)}$$
+%This preference structure is key because it generates a time-varying price of risk. The resulting stochastic discount factor (SDF), which prices all assets in the economy, is:
+%$$M_{t,t+1} = \beta \left(\frac{C_{t+1}}{C_t}\right)^{-1/\sigma} (R_{W,t+1})^{\frac{(1/\sigma) - \gamma}{1 - (1/\sigma)}}$$
+%where $R_{W,t+1}$ is the return on total household wealth. This SDF connects the household's preferences for risk and consumption smoothing to the underlying risks generated by the corporate sector, thus determining equilibrium asset prices, including risk premia on stocks and bonds.
+
+%\par\vspace{1em}
+%\textcite{Aiyagari1994} is a foundational paper that formalizes the concept of precautionary saving in a quantitative general equilibrium model. The core insight is that uninsured idiosyncratic income risk, combined with a borrowing constraint, compels agents to accumulate more assets than they otherwise would, in order to self-insure against negative shocks. This individual behavior aggregates up to significantly increase the economy's total capital stock and can drive the equilibrium real interest rate below the rate of time preference. The model features a continuum of infinitely-lived agents with CRRA preferences who face stochastic, uninsurable labor income shocks. The agent's problem is defined by the Bellman equation $V(a, s) = \max_{c, a'} \{ u(c) + \beta E[V(a', s')|s] \}$ subject to a budget constraint and a borrowing limit $a' \ge \underline{a}$. A key result is the characterization of a stationary equilibrium where the aggregate capital stock $K$ is the integral of individual asset holdings over the endogenously determined stationary distribution of agents $\Phi(a,s)$, i.e., $K = \int a d\Phi(a,s)$. The framework endogenously generates a non-degenerate wealth distribution and provides a benchmark for virtually all subsequent work on heterogeneous agents and incomplete markets.
+
+%\par\vspace{1em}
+%\textcite{GomesJermannSchmid2016} develop a tractable general equilibrium model to demonstrate how \textbf{nominal long-term corporate debt} can be a significant source of monetary non-neutrality, even under flexible prices. The central mechanism is that unexpected inflation alters the real burden of outstanding nominal debt, and due to its long-term nature, this effect persists and creates a \textbf{debt overhang} that distorts firms' investment decisions. The model features firms, operated by equity holders, that finance operations with a mix of nominal defaultable long-term debt and equity, and a representative household that owns all securities. The firm's objective is to maximize shareholder value, which is captured in a Bellman equation for the continuation value $V(\cdot)$ that depends on the firm's capital, debt, and idiosyncratic as well as aggregate shocks. The optimal leverage choice is characterized by a first-order condition that encapsulates the core trade-off. A simplified representation is: $q(\omega') g(i) + \frac{\partial q(\omega')}{\partial \omega'} ( \omega' g(i) - (1 - \lambda) \frac{\omega}{\mu} ) = - (1 - \tau) g(i) E_t M_{t,t+1} \Phi(z^{*'}) \frac{\partial z^*(\omega')}{\partial \omega'}$. This equation shows the balance between the benefits of debt (reflected in the price of new debt, $q$) and the costs, which include default risk (affecting the default threshold $z^*$) and price pressure from new issuance ($\partial q/\partial \omega'$). The paper's main conclusion is that this "sticky leverage" provides a clear channel for the persistent negative effects of disinflation on investment and output.
+
+%\par\vspace{1em}
+%\textcite{bai2025neoclassical} build a two-region (North-South) general equilibrium model to explain the shifting drivers of the world financial cycle. They distinguish between a "common lender" effect, driven by the North's time-varying price of risk, and a "common shock" effect from the South's quantity of risk. The key transmission channel is the "common lender" effect, where the price of Southern sovereign debt is determined by the Northern intermediary's stochastic discount factor. The paper's main finding is that while Southern shocks explain over 80\% of Southern spread fluctuations overall, this Northern "common lender" channel dominates during the "global cycle phase," accounting for roughly two-thirds of the variation.
+
+%\subsection{HAMs Solving Method Literature}
+
+Heterogeneity between types of agents, financial frictions, and distributional channels are widely recognized as key ingredients for modern macroeconomic models \cite{AGS2022}. However, solving economic models with these features in discrete time remains a challenging and sometimes prohibitive task \cite{AGS2022}. Substantial computational challenges. In the presence of all of these features, the curse of dimensionality imposes a substantial roadblock \cite{AGS2022}.
+
+\par\vspace{1em}
+The research by \cite{KrusellSmith1998} stands as a milestone in the analysis of heterogeneous agent models featuring aggregate uncertainty. Its core contribution is the Parameterized Expectations Algorithm (PEA), which  circumvents the curse of dimentionality associated with the agent distribution. The economic environment is a standard incomplete markets model where a continuum of infinitely-lived agents confronts both uninsurable idiosyncratic labor income shocks and aggregate productivity shocks. The individual agent's optimization problem is captured by the Bellman equation with 
+a borrowing limit constraint. The fundamental challenge is that the agent's decision problem depends on future factor prices, which in turn depend on the future aggregate capital stock $K'$, an endogenous outcome of the entire distribution of individual asset holdings. The key innovation of \cite{KrusellSmith1998} is the introduction of a bounded rationality assumption: agents do not track the full distribution but instead forecast future aggregate variables using only a few low-order moments—typically just the mean aggregate capital stock. The validity of this rests on a "self-justified equilibrium": if agents using this simplified rule generate only small forecast errors, their behavior becomes observationally equivalent to that of fully rational agents. Specifically, agents use a simple Perceived Law of Motion (PLM) to forecast $K'$. \cite{KrusellSmith1998} found that a simple log-linear rule, with coefficients varying with the current aggregate shock, performs remarkably well.
+% \begin{equation}
+% \log(K') =
+% \begin{cases}
+%     a_{0,g} + a_{1,g} \log(K) & \text{if current shock is } z_g \\
+%     a_{0,b} + a_{1,b} \log(K) & \text{if current shock is } z_b
+% \end{cases}
+% \end{equation}
+The PEA is an iterative process to find a fixed point for these coefficients. The algorithm proceeds in steps: 1) Start with an initial guess for the PLM coefficients. 2) Given the PLM, solve the agent's Bellman equation to find their optimal policy rule. 3) Simulate the economy with a large number of agents over a long period to generate a time series of aggregate capital. 4) Run a regression on the simulated data to obtain updated PLM coefficients. This process is repeated until the coefficients converge. The PEA was a breakthrough, providing the first computationally feasible method for quantitative analysis of HAMs with aggregate risk. 
+%Its main advantage lies in this tractability and the intuitive appeal of agents using simple heuristics. 
+In their original calibration, \cite{KrusellSmith1998} showed this approximation to be incredibly accurate, achieving an $R^2$ greater than 0.99999 in predicting the aggregate capital stock. Despite its success, the high $R^2$ reflects the in-sample fit of the forecasting rule, not necessarily the accuracy of the overall equilibrium solution. The choice of the PLM's functional form is ad-hoc, and if the true dynamics are more complex, the solution can be inaccurate. Moreover, convergence is not guaranteed, and subsequent research has shown that these models can exhibit multiple equilibria, of which PEA might only find one.
+
+\par\vspace{1em}
+A paradigm shift from traditional methods came with the application of deep learning (DL), which reframes the solving of a dynamic economic model as the minimization of an objective function representing the model's core economic conditions. This objective is formulated as a single expectation, making it amenable to Monte Carlo methods.
+
+However, a critical computational challenge in this approach is the efficient evaluation of nested expectations, which arise from sampling over both the state space $(m,s)$ and future stochastic shocks. This problem is particularly acute for objectives involving squared residuals, such as in the Euler equation method, where the standard formulation is a computationally intensive nested expectation :
+\begin{equation}
+\Xi(\theta) = E_{(m,s)}\left\{ \left( E_{\epsilon}[f(\cdot; \theta)] \right)^2 \right\}
+\end{equation}
+In here, $E_{(m,s)}$ represents the conditional expectations of sampling over state variables and $E_{\epsilon}$ represents the condition
+The most important contribution of the deep learning framework presented by \cite{MMW2021} is a technical innovation designed to solve this exact problem: the \textbf{"All-in-One"} (AiO) integration operator. The AiO operator makes the entire approach scalable and tractable. For non-linear objectives like the one above, its key insight is to use two independent random draws of the shock, $\epsilon_1$ and $\epsilon_2$, to linearize the expectation. This leverages the property $E[f(\cdot)|_{\epsilon_1}]E[f(\cdot)|_{\epsilon_2}] = E[f(\cdot)|_{\epsilon_1} \cdot f(\cdot)|_{\epsilon_2}]$, transforming the objective into a single, efficient expectation over a composite random variable $\omega \equiv (m,s,\epsilon_1,\epsilon_2)$:
+\begin{equation}
+\Xi(\theta) = E_{\omega}\left\{ f(\cdot)|_{\epsilon=\epsilon_1} \cdot f(\cdot)|_{\epsilon=\epsilon_2} \right\}
+\end{equation}
+This reformulation drastically reduces computational cost by requiring only two integration nodes for the shocks, regardless of their dimensionality, thereby directly tackling the curse of dimensionality in numerical integration.
+
+Within this framework, a neural network is used as a flexible universal approximator for the high-dimensional decision functions. In the context of the Krusell-Smith model, the network takes the state variables as input and outputs the agent's consumption choice and the associated Lagrange multiplier for the borrowing constraint. These outputs are then used to evaluate the objective function, which often uses the Fischer-Burmeister (FB) function to handle inequality constraints smoothly. The network's parameters, $\theta$, are trained via stochastic gradient descent to minimize this objective. Furthermore, neural networks contribute to scalability by performing an implicit form of model reduction, learning to extract the most relevant information from a high-dimensional state space (such as the full agent distribution) into a compact set of hidden layer features. This ability to discover an optimal representation of the state space directly from data challenges the core assumption of methods that rely on a small, pre-selected set of moments.
+
+\par\vspace{1em}
+\cite{AGS2022} introduce Deep Equilibrium Nets (DEQNs), a method designed to compute equilibria in models with significant heterogeneity and uncertainty. The method is a form of unsupervised learning, whose key idea is to use the model's first-order and market-clearing conditions directly to implement the loss function. The training data (i.e., the state points at which the loss function is evaluated) are generated by simulating the economy, which ensures that the network learns to approximate the equilibrium only on the relevant ergodic set. This "grid-free" property allows DEQNs to handle irregularly shaped state-space geometries and avoids wasteful computations in parts of the state space where they are not needed, which is a key element for tackling high-dimensional models.  \cite{AGS2022} focus on complex OLG models and demonstrate the ability of their algorithm to solve them precisely by reporting comprehensive statistics on how well all equilibrium conditions are satisfied.
+
+\par\vspace{1em}
+Another frontier involves the \textit{integration of global solution and estimation}, which is the focus of \cite{KMR2024}. A major challenge for estimation is that it requires solving a model for hundreds of thousands of different parameter combinations, which is computationally infeasible with traditional methods. To overcome this, KMR propose two key innovations. First, they treat the parameters to be estimated ($\tilde{\Theta}$) as \textbf{"pseudo state variables"}, feeding them directly into the neural network alongside the standard state variables. This allows a single, "extended" neural network to learn the model's solution mapping over the entire parameter space at once, rather than solving for one parameter point at a time. Second, to address the high cost of evaluating the likelihood function, they train a separate \textbf{"surrogate model"}. This second neural network is trained on a dataset of pre-computed (parameter, likelihood) pairs, learning to directly map parameters to their corresponding likelihood value. This surrogate can then approximate the likelihood for new parameter draws in milliseconds, making full Bayesian estimation of complex HANK models feasible.
+
+\par\vspace{1em}
+
+
+\section{GS Model}
+
+[follows Gomes and Schmid (2021)]
+We develop a general equilibrium model with heterogeneous firms that make optimal investment and financing decisions under uncertainty. The model brings together many core insights from asset pricing, capital structure, and macroeconomics, reconciling in a unified framework several core stylized facts about asset returns while also addressing many key features of aggregate and firm-level investment and financing variables.
+%Specifically, we show that our model produces a sizable average equity premium and credit spread, together with plausibly low average returns on safe assets. In the time series, our model also implies that both price-dividend ratios and credit spreads have substantial predictive power for future stock returns, while the cross section of stock returns delivers a significant value premium.
+
+\subsection{Firms' Behavior}
+
+The production sector of the economy consists of a continuum of firms that differ in their productivity, size, and leverage, among other characteristics. All firms produce the same homogeneous final good that can be used for consumption or investment. The production function describing the instantaneous flow of output is given by:
+
+\begin{equation}
+y_{jt} = \exp(x_t + z_{jt}) k_{jt},
+\end{equation}
+
+where $k_{jt}$ denotes the firm's productive capacity and $x_t$ and $z_{jt}$ denote the values of aggregate and firm-specific productivity, respectively. The behavior of the latter two quantities follows a first-order autoregressive process with normal innovations,
+
+\begin{equation}
+x_t = (1 - \rho_x) \bar{x} + \rho_x x_{t-1} + \sigma_x v_{xt},
+\end{equation}
+
+\begin{equation}
+z_{jt} = (1 - \rho_z)\bar{z} +  \rho_z z_{j,t-1} + \sigma_z v_{zjt},
+\end{equation}
+
+where $v_{xt}$ and $v_{zjt}$ are independently and identically distributed (i.i.d.) shocks drawn from standard normal distributions. We use $N(x_{t+1}|x_t)$ and $N(z_{t+1}|z_t)$ to denote the conditional cumulative distribution functions of these two variables.
+
+\subsection{Investment Opportunities}
+Each period, firms have an opportunity to increase next period's stock of capital, $k_{jt+1}$. Investment takes place by adopting a new project of discrete size. Each adopted project costs $i$ goods per unit of capital, and it scales the stock of capital to $k_{jt+1} = g \cdot k_{jt}$. In other words, to increase next period's stock of capital by a constant (net) factor of $g - 1$, the firm must surrender $i \cdot k_{jt}$ units of current cash flow.
+
+Assuming that the cumulative distribution of investment costs, denoted by $H(i)$, is uniform and independent over time, we can write the law of motion for a typical firm's stock of capital as:
+
+\begin{equation}
+k_{jt+1} =
+\begin{cases}
+k_{jt} & \text{with probability } 1 - H(\bar{i}_t) \\
+g k_{jt} & \text{with probability } H(\bar{i}_t).
+\end{cases}
+\end{equation}
+
+\subsection{Firm Earnings and Financing}
+
+Firms can finance their investments with both debt and equity. We assume that new debt and new equity issues entail paying proportional issuance costs of $\kappa_b$ and $\kappa_e$, respectively. These costs include transaction costs, such as underwriting fees, associated with the issuance of new securities.
+
+Debt takes the form of a consol bond that pays a coupon $\tilde{b}_{jt}$ until random expiration. When an outstanding bond expires, it is retired at market value and a new bond is (optimally) issued and priced. Formally, the process for debt expiration and refinancing is captured by the i.i.d. random variable $\eta$, which takes the value of one when outstanding debt expires and zero otherwise. We assume that $\text{Prob}[\eta = 1] = \zeta$ and $\text{Prob}[\eta = 0] = 1 - \zeta$. As a result, expected debt maturity is equal to $\frac{1}{\zeta}$. We use $\psi (\eta)$ to denote the c.d.f. of this distribution.
+
+Given this setup, we can define a firm's after-tax profits, $\Pi(\cdot)$, as
+\[
+\Pi(k, \tilde{b}, z, s) = (1 - \tau) (\exp(x + z) - \delta) k - (1 - \tau) \tilde{b},
+\]
+where $\tau$ denotes the effective tax rate on profits adjusted for taxes on distributions and personal interest income.
+
+
+\subsection{Default and Debt Financing}
+
+Limited liability ensures that it is optimal for equity holders to default on their debt obligations whenever the equity value, denoted by $V(k, \tilde{b}, z, \eta, S)$, becomes negative. Mathematically, this yields a default cutoff value for the idiosyncratic shock, $\bar{z}(k, \tilde{b}, \eta, S)$, that is defined implicitly by
+\begin{equation}
+    V(k, \tilde{b}, \bar{z}(k, \tilde{b}, \eta, S), S) = 0.
+\end{equation}
+
+
+As discussed above, existing bondholders receive a periodic coupon payment as long as the firm does not default or the bond does not expire. Upon expiration, the bond must be repurchased at its full market value. If default occurs, creditors receive an amount equal to \(\phi(1 - \delta + \exp(x + z))k\), where \(\phi > 0\) is the fraction of the firm’s assets (its capital plus current cash flows) that can be recovered.
+
+Given these possibilities, for a firm that is currently in state \((k, \tilde{b}, z, S)\), the market value \(B(k, \tilde{b}, z, S)\) of a claim promising to pay a coupon \(\tilde{b}\) until (random) expiration obeys the recursion
+\begin{equation}
+\begin{aligned}
+B(k, \tilde{b}, z, S) = & \, E_sM(S, S') \Bigg[ \int \int_{\bar{z}(k', \tilde{b}, S', \eta')} \Big[\tilde{b} + B(k', \tilde{b}, z', S')\Big] dN(dz'|z) \psi (d\eta') \\
+& + \left(\int \int_{\bar{z}(k', \tilde{b}, s', \eta')} \phi(1 - \delta + \exp(x' + z'))k' N(dz'|z) \psi (d\eta') \right) \Bigg],\label{Bondprice}
+\end{aligned}
+\end{equation}
+where for the moment we take investors’ stochastic discount factor, \(M(S, S')\), as given.
+
+
+
+\subsection{Equity Value and Optimal Investment}
+
+We can now characterize the decisions of equity holders in detail. Conditional on survival, a firm draws an investment cost $i$ and decides whether or not to invest. In the following, $P_0(b, z, \eta, s)$ denotes equity value of a firm that chooses not to invest at all, and $P_I(b, z, \eta, i, s)$ denotes the equity value of a firm after it adjusts its stock of capital. The inaction value, $P_0(\cdot)$, is determined recursively by the Bellman equation
+\bea
+    P^0(b, z, \eta, S) &=& \max_{b'} \bigg\{ (1 + \chi_e \kappa_e) \left[ \pi (b, z, S) + \eta [(1 - \kappa_b) Q(b', z, S) - Q(b, z, S)] \right] \nonumber \\
+    && + E_S M(S, S') \int \int_{\bar z(b',\eta',S')} P(b', z', \eta', S') N(dz'|z) \psi (d\eta') \bigg\}.
+    \label{P0price}
+\nda
+
+Here, $\pi (\cdot) = \frac{\Pi( \cdot) }{k}$ and $\chi_e$ is an indicator function that takes the value of one when the firm raises new equity. The term $[(1 - \kappa_b) Q(b', z, s) - Q(b, z, s)]$ captures the (optimal) value of new debt issues net of any issuance costs. As discussed above, new debt issues occur only upon realization of a refinancing shock, that is, if $\eta = 1$. The final term is the equity holders’ continuation value. The integral is truncated to reflect the impact of the option to default on equity values.
+
+The value of equity for a firm that chooses to invest, $P^I(\cdot)$, can be similarly expressed as
+\begin{align}
+    P^I(b, z, \eta, i, S) = \max_{b'} \bigg\{ & (1 + \chi_e \kappa_e) \left[ \pi (b, z, S) - i + \eta [(1 - \kappa_b) g Q(b', z, S) - Q(b, z, S)] \right] \nonumber \\
+    & + g E_S M(S, S') \int \int_{\bar z(b',\eta',S')} P(b', z', \eta', S') N(dz'|z) \psi (d\eta') \bigg\}. \label{PIprice}
+\end{align}
+
+This expression now accounts for both current investment expenditures, $i$, and growth in next period’s capital stock, $g$.
+
+Clearly, the firm chooses to invest if and only if $P^I(b, z, \eta, i, s) \geq P^0(b, z, \eta, s)$. We can get some intuition about the investment decision of a firm by studying the limit case in which debt and equity issuances are costless, that is, $\kappa_e = \kappa_b = 0$. In this case setting, $P_I(b, z, \eta, i, s) = P^0(b, z, \eta, s)$ yields an optimal investment cutoff of
+\begin{align}
+    \bar{i}(b, z, \eta, s) = (g - 1) \max_{b'} \bigg\{ E_s M' \int \int_{\bar z(b',\eta',s')} P(b', z', \eta', s') N(dz'|z) \psi (d\eta') + \eta Q(b', z, s) \bigg\}. \label{ibar}
+\end{align}
+Here, the term in brackets is exactly Tobin’s average $q$, which equals the expected value of all equity and debt claims on the firm, normalized by the value of the firm’s current stock of capital. The optimal investment rule prescribes that a firm should invest if and only if Tobin’s $q$ exceeds $\frac{i}{(g - 1)}$. For the marginal firm this is exactly one, so that, at the aggregate level, this economy behaves very much like one with an aggregate investment technology exhibiting convex adjustment costs.
+
+At the beginning of the period, the equity value (per unit of capital) thus obeys
+\begin{align}
+    P(b, z, \eta, S) = \max \left\{ 0, \int \max \{ P^0(b, z, \eta, S), P^I(b, z, \eta, i, S) \} dH(i) \right\}, \label{Pprice}
+\end{align}
+where the first max operator reflects the possibility of default.
+
+\subsection{Aggregation}
+To characterize the general equilibrium of the model, we must aggregate the optimal policies of each individual firm to construct macroeconomic quantities for our economy.
+
+\subsubsection{Cross-Sectional Distribution of Firms}
+We begin by defining $\mu_t = \mu(b, z, \eta, x, \phi)$ as the cross-sectional distribution of firms over leverage, $b$, idiosyncratic productivity, $z$, and refinancing shocks, $\eta$, at the beginning of period $t$, when the state of aggregate productivity is $x$ and the recovery rate is $\phi$.
+
+Our timing is such that $\mu(\cdot)$ is constructed before any current period decisions take place. As is well known, this cross-sectional distribution moves over time in response to the aggregate state of the economy and is the main computational obstacle to solving the model.
+
+Given this distribution it is straightforward to define the total mass of firms at the beginning of the current period as,
+
+\[
+F_t = \int d\mu_t.
+\]
+
+Like $\mu_t$ itself, $F_t$ is constructed before individual firms’ decisions are made. Similarly, we can construct the equilibrium default rate in the economy as
+
+\[
+D_t = 1 - \frac{\int_{z \geq \bar{z}(b,\eta,s)} d\mu_t}{F_t}.
+\]
+
+Since the default threshold, $\bar{z}(b, \eta, s)$, is decreasing in $x$, this default rate is countercyclical and, as discussed above, generally responds asymmetrically to positive and negative shocks in $x$.
+
+\subsubsection{Firm Entry}
+Entry is required to replace bankrupt firms and ensure a stationary distribution of firms in equilibrium. Accordingly, we assume that each period a mass of potential new entrants arrives in the economy. Potential entrants behave similarly to incumbents but face different initial conditions. Specifically, potential new entrants:
+\begin{itemize}
+    \item have no initial level of debt, so that $b_{jt} = 0$, and
+    \item draw an initial realization of the idiosyncratic shock, $z_{jt+1}$, from the long-run invariant distribution implied by (3), denoted $N(z)$.
+\end{itemize}
+
+All new firms must start with a size equal to $\alpha \bar{k}_t$, where
+\[
+\bar{k}_t = \frac{\int k_{j t} d\mu_t}{F_t}
+\]
+denotes the average firm size at time $t$ and $\alpha < 1$. Like incumbents, entrants differ in the cost of acquiring this initial stock of capital. For the sake of symmetry and parsimony, we assume that the unit cost of entrants’ investment opportunities, $e$, is also drawn from the c.d.f. $H(e)$. As with incumbents, this implies that only firms that draw costs below the cutoff $\bar{e}(z, s)$ find it optimal to invest and thus enter the market.
+
+\subsubsection{Aggregate Investment}
+Given the optimal behavior of individual firms, gross aggregate investment expenditures are equal to
+
+\[
+I_t = I(S) = \int \int_0^{\bar{i}(b,z,\eta,S)} i k dH(i) d\mu + \int_0^{\bar{e}(z,S)} e \bar{k} dH(e) - \int_{z \leq \bar{z}(b, \eta, S)} k d\mu + \int \delta k d\mu.
+\]
+
+The first two terms sum the total investment costs of newly adopted projects incurred by existing firms and new entrants, respectively. We then net out the disinvestment proceeds associated with asset liquidation by firms that default. The last term adds the depreciation expenditures of all incumbent firms.
+
+The expression for aggregate investment integrates, in a parsimonious way, elements of increasing marginal adjustment costs and partial irreversibility, both of which are important to generate quantitatively interesting behavior in asset prices. Because optimal investment cutoffs are increasing in productivity, the marginal cost of (aggregate) investment rises in good times, much like it would in a simple aggregate model with standard convex adjustment costs (e.g., Jermann (1998)). And since bankruptcy is costly, investment becomes only partially reversible in effect, thus adding endogenous countercyclical variation to consumption growth in general equilibrium. This endogenously increases the market price of risk during recessions and exacerbates underlying variation in equilibrium asset prices.
+
+In addition, linearity of the aggregate production technology and investment expenditures ensures that our economy will grow endogenously over time at a stochastic rate that is linked to average aggregate productivity $x_t$. Given these aggregate shocks, our economy exhibits persistent variation over time in the growth rates of output and consumption, among others factors, thus providing a natural laboratory to investigate the effects of shocks to long-run growth rates in a general equilibrium context with endogenous quantities and prices.
+
+\subsubsection{Other Aggregate Quantities}
+All other aggregate quantities can be defined in straightforward fashion. In particular, aggregate output is given by
+\[
+Y(S) = \int \exp(x + z) k d\mu,
+\]
+while the losses associated with bankruptcy are given by
+\[
+\mathcal{L}(S) = \int_{z \leq \bar{z}(b,\eta,S)} (1 - \phi)(1 + \exp(x + z)) k d\mu.
+\]
+
+Similarly, we can construct the aggregate market value of corporate equity and debt using the expressions:
+\[
+V(S) = \int P(b, z, \eta, S) k d\mu
+\]
+and
+\[
+B(S) = \int Q(b, z, S) k d\mu,
+\]
+respectively.
+
+%Aggregate Quantities:
+%\bea
+%I_t&=&\int\int_0^{\bar i}ikdH(i)d\mu+\int_0^{\bar e}e\bar kdH(e)-\int^{\bar z}kd\mu+\int\delta kd\mu,\nn\\
+%Y_t&=&\int\exp(x_t+z_t^n)k_td\mu,\nn\\
+%\Phi_t&=&\int^{\bar z}(1-\phi_t)(1+\exp(x_t+z_t^n))k_t^nd\mu,\nn\\
+%K_t&=&\int k_t^nd\mu,\nn\\
+%C_t&=&Y_t-I_t.\label{S_t}
+%\nda
+
+
+These definitions for the aggregate quantities make clear that the aggregate state of our economy $S$ is the triplet $(x, \phi, \mu)$. All aggregate quantities and prices depend on the average state of productivity, financial conditions, as well as the cross-sectional variation in firm productivity and leverage.
+
+
+%\section{Equilibrium and Asset Pricing}
+%In equilibrium, the prices of stocks and corporate bonds reflect the risk and return characteristics of these assets, as well as the investment and financing decisions of firms. The equilibrium asset prices are determined by the interactions of firms and investors in the economy, where investors demand higher returns for bearing higher risks. The model produces a countercyclical leverage pattern, where firms increase their leverage during economic expansions and decrease it during contractions. This countercyclical behavior of leverage leads to predictable variation in risk premia and contributes to the observed dynamics of asset returns.
+
+%\section{Empirical Implications}
+%Our model has several empirical implications that can be tested using data on firms' investment, financing, and default decisions, as well as asset prices. First, the model predicts a positive relationship between leverage and expected returns, as higher leverage increases the risk of equity. Second, it suggests that credit spreads should be countercyclical, widening during economic downturns when the risk of default is higher. Third, the model implies that investment is procyclical, with firms investing more during economic expansions when financing is readily available and the expected returns on investment are higher.
+
+%\section{Conclusion}
+%Our model informs empirical work linking capital structure and returns by highlighting potential pitfalls associated with the measurement of leverage. Specifically, we show that while there is a close theoretical connection between true market leverage and equity returns, these linkages are much weaker when we construct leverage using only the book value of debt and market value of equity. This finding suggests that using the lagged (book) value of debt as a proxy for market leverage, as empirical studies generally do, may help explain the failure to find a strong link between leverage and returns in the data.
+
+
+\subsection{General Equilibrium}
+
+Given simulated path for macro state $S$,
+optimal investor behavior determines the equilibrium stochastic discount
+factor, $M(S,S')$, given household wealth.
+
+Optimal firm behavior given the stochastic discount factor determines aggregate investment and output as well as household wealth.
+
+Ensuring consistency
+between these two pieces of the economy requires that aggregate household
+consumption is equal to aggregate production net of investment and deadweight losses.
+Formally, our competitive equilibrium can be constructed by imposing the
+additional consistency condition
+\be
+C_t= C(S)=Y(S)-I(S). \label{Consist_cond}
+\nd
+
+\textbf{Convergence:}
+
+The expected and realized paths of $C_t$ and $K_t$ must converge in equilibrium.
+\cite{GomesSchmid2021} apply a convergence rule based on the high $R^2$ of their forecast regressions,
+whereas we ensure the internal consistency of agents' forecasting rules by adopting a convergence criterion that explicitly compares 
+the expected and realized paths for both consumption growth and capital accumulation.
+Specifically, we compute the mean squared deviation between the policy functions implied by the forecasting rules 
+and the simulated outcomes across all agents and time periods:
+\[
+\frac{1}{TP} \sum_{t=1}^{T} \sum_{p=1}^{P} 
+\Big| \hat{c}_{t,p}^{f} - \hat{c}_{t,p}^{cal} \Big|^2 < \epsilon_c, 
+\quad
+\frac{1}{TP} \sum_{t=1}^{T} \sum_{p=1}^{P} 
+\Big| \ln K_{t,p}^{f} - \ln K_{t,p}^{cal} \Big|^2 < \epsilon_k.
+\]
+
+When both criteria are satisfied, the expected and realized evolutions of consumption and capital are deemed to have converged.
+This procedure serves the same purpose as the high-$R^2$ forecast regression criterion in \cite{GomesSchmid2021}, 
+but provides a direct pointwise measure of consistency between agents’ rational expectations and the realized general equilibrium outcomes.
+
+%We construct equilibrium as follows:
+%
+%\begin{enumerate}
+%\item Given
+%\end{enumerate}
+
+
+\section{Deep Learning Solution}
+
+
+Traditional numerical methods face substantial computational bottlenecks when solving high-dimensional stochastic dynamic economic models due to the presence of \textit{nested expectation integrals}. To address this issue, \cite{MMW2021} proposed the \textit{ "All-in-One" (AiO) expectation operator}, which mathematically restructures the computation by merging two expectation operators—the one over the distribution of the state space $\mathbb{E}_{(m, s)}[\cdot]$ and the one over future exogenous shocks $\mathbb{E}_{\varepsilon}[\cdot]$—into a \textit{single expectation operator over the joint distribution} $\mathbb{E}_{(m, s, \varepsilon_1, \varepsilon_2)}[\cdot]$. 
+
+More specifically, by leveraging the statistical properties of independent and identically distributed shock batches $\{\varepsilon_1, \varepsilon_2\}$, expressions like $\mathbb{E}_{(m, s)}\left[(\mathbb{E}_{\varepsilon}[f])^2\right]$ can be restructured into $\mathbb{E}_{(m, s, \varepsilon_1, \varepsilon_2)}[f(\varepsilon_1) \cdot f(\varepsilon_2)]$. This reduces the computational complexity from $O(n_m \times n_{\varepsilon})$ to $O(n)$, where $n$ is the joint sample size. This innovative design significantly enhances the efficiency of solving high-dimensional models such as heterogeneous agent models. However, it still faces limitations when extended to settings involving \textit{non-i.i.d.\ shock processes}, \textit{non-quadratic objective functionals}, or \textit{non-ergodic systems}.
+
+While the AiO operator offers an efficient solution pathway for high-dimensional stochastic models, its applicability to \textit{asset pricing models with leverage and default} remains limited. In such models, the firm-level optimal decision rules—including investment policy, leverage evolution, and default boundaries—are \textit{endogenously dependent on macroeconomic states} such as consumption $\hat{c}$ and capital stock $\ln K$. Yet, the computation of these macro states in turn requires full information about contemporaneous firm-level decisions, creating an \textit{endogenous circular dependency}. This structural feature renders the AiO framework inapplicable to direct closed-loop solutions.
+
+Inspired by the solution paradigm of \cite{GomesSchmid2021}, we propose a \textit{dual-module collaborative computational framework} that complements the policy and value networks:
+
+\begin{itemize}
+    \item \textbf{Rational Expectation Module:} Provides forward-looking guidance for micro agents via a parameterized macro state mapping function $\hat{c}_t^f = FC_1^c(x_t, x_{t-1}, \hat{c}_{t-1}, \ln K_{t-1}; \Theta^{FC_1,c})$ and $\ln K_t^f = FC_1^K(x_t, x_{t-1}, \hat{c}_{t-1}, \ln K_{t-1}; \Theta^{FC_1,K})$, where $\Theta^{FC_1,c}, \Theta^{FC_1,K}$ is the parameter set to be learned.
+    \item \textbf{Equilibrium Validation Module:} Estimates realized macroeconomic states $(\hat{c}_t^{cal}, \ln K_t^{cal})$ through a parametric mapping function of firm-level state distributions: 
+    
+    $\hat{c}_t^{\text{cal}} = FC_2^c\left(x_t,\, b_{i,t}^{(1:N)},\, z_{i,t}^{(1:N)};\, \Theta^{FC_2,c}\right)$,where $\Theta^{FC_2,c}$ is the calibratable parameter set for $\hat{c}_t^{\text{cal}}$; $\ln K_t^{\text{cal}} = FC_2^K\left(x_t,\, b_{i,t}^{(1:N)},\, z_{i,t}^{(1:N)};\, \Theta^{FC_2,K}\right)$, where $\Theta^{FC_2,K}$ is the calibratable parameter set for $\ln K_t^{\text{cal}}$. This module solves for aggregate consumption $C_t$ consistent with the resource constraint implied by the general equilibrium model in equation \eqref{Consist_cond}
+\end{itemize}
+
+This iterative procedure overcomes the circular constraint: in each round, micro agents optimize based on the forecasted macro states $\{\hat{c}^{\text{f}}, \ln K^{\text{f}}\}$, then the equilibrium module computes realized macro outcomes $\{\hat{c}^{\text{cal}}, \ln K^{\text{cal}}\}$, and the parameter set $\Theta^{FC_1}$ is updated via gradient descent to minimize the forecast-error objective, such as $\|\ln K^{\text{f}} - \ln K^{\text{cal}}\|_2^2$. The convergence criterion accordingly shifts from traditional AiO decision network stability to the $R^2$ thresholds for consumption and capital, respectively:
+
+\begin{align}
+R^2_{\hat{c}} > 1 - \varepsilon_c, R^2_{\ln K} > 1 - \varepsilon_K,
+\end{align}
+
+where $\varepsilon_c, \varepsilon_K$ are pre-specified small thresholds for convergence.
+
+
+While each module serves a distinct role, their interplay is essential for closing the loop between firm-level optimization and macroeconomic consistency. The rational expectation module generates forward-looking inputs under agents' beliefs, while the equilibrium validation module ensures that these beliefs align with the realized macro outcomes implied by aggregate firm behavior. Bridging these two components, we adopt an iterative update mechanism that reconciles expectation and realization over the course of training.
+
+Figure \ref{fig:system} illustrates the equilibrium modeling framework proposed in this paper. The system begins with micro-level firm state sampling, followed by the rationl expection network \(FC_1\) which predicts post-market consumption \(\hat{c}^f\) and capital \(\ln K^f\). These predictions are aggregated to generate macro-level training variables used for learning the SDF, along with the policy and value networks at the firm decision layer. Subsequently, the macro calibration network \(FC_2\) outputs calibrated quantities \((\hat{c}^{cal}, \ln K^{cal})\) that serve as feedback to refine \(FC_1\). The iterative process terminates upon convergence, yielding a joint solution that aligns micro behaviors with macro equilibrium. This architecture demonstrates a deep integration of economic structural modeling and deep learning across scales, emphasizing closed-loop information and dynamic feedback.
+
+\begin{sidewaysfigure}
+\centering
+\includegraphics[width=0.9\textheight]{image/DL_structure_FC1.png}
+\caption{\textbf{System Architecture:} This diagram illustrates the computational architecture of the integrated learning framework proposed in this paper. The system is centered around three synergistic modules. The rational expectation module $FC_1$ (highlighted in green) implements a forward-looking mapping from firm-level state vectors to macroeconomic aggregates $(\hat{c}^f, \ln K^f)$, enabling iterative forecasts of post-market consumption and capital using polynomial basis functions. These forecasts inform the firm-level decision module, which contains parallel PolicyNet and ValueNet networks that solve heterogeneous agents’ optimal investment and default decisions, yielding the policy gradient loss $\mathcal{L}_{\text{Policy}}$ and value function residual $\mathcal{L}_{\text{Value}}$. The equilibrium validation module $FC_2$ (highlighted in orange) then maps micro-level firm state distributions into realized macroeconomic states $(\hat{c}^{\text{cal}}, \ln K^{\text{cal}})$ via a deep operator $\mathbb{E}: \mathbb{R}^{2N+1} \rightarrow \mathbb{R}^2$, and computes a consistency loss $\mathcal{L}_{\text{FC2}}$ to align predictions with actual aggregates. The overall algorithm proceeds through a nested loop structure, where the inner loop updates network parameters and the outer loop adjusts the rational expectation mapping by minimizing the discrepancy $\mathbb{E}\left[\left\|(\hat{c}^{\text{f}}, \ln K^{\text{f}}) - (\hat{c}^{\text{cal}}, \ln K^{\text{cal}})\right\|_2\right]$, until convergence is achieved at the macro level (as indicated by the diamond-shaped decision node).}
+\label{fig:system}
+\end{sidewaysfigure}
+
+
+\subsection{Value Function Network}
+
+We construct a composite neural network, \texttt{CombinedModel}, to simulate the equity valuation and investment decision boundary for firms under different investment scenarios. The architecture consists of two parallel subnetworks: one for predicting the firm's equity value without investment ($P^0$), and the other for the equity value with investment ($P^I$). The final investment decision boundary $\bar{i}$ is derived by comparing the outputs of these two networks. The structure of each subnetwork is described as follows:
+
+\paragraph{$\text{P}^0$: Equity Valuation Network without Investment}
+
+This subnetwork takes as input the vector $(b_{i,t}, z_{i,t}, \eta_{i,t}, x_t, \hat{c}_{t}, \ln K_t)$, with an input dimension of $6$. Specifically, $b_{i,t}$ denotes the leverage ratio of firm $\text{Firm}_i$; $z_{i,t}$ is the idiosyncratic productivity of the firm; $\eta_{i,t}$ represents the refinancing shock state; $x_t$ is the aggregate macro-level productivity; $\hat{c}_t = \ln \frac{C_t}{K_t}$ is the log of the consumption-to-capital ratio (standardized consumption); and $\ln K_t$ is the logarithm of aggregate capital in the market.
+
+To ensure the numerical stability and economic interpretability of predicted firm values, we impose an \textbf{upper bound} on the equity value by subtracting an exponentially transformed activation from a predefined cap. Specifically, the output is computed as:
+\begin{equation}
+\text{P}^0 = \text{P}_{\text{boundary}} - \exp(\text{Mish}(\cdot)),
+\end{equation}
+where $\text{P}_{\text{boundary}} = 10$ serves as a ceiling to prevent implausibly large firm valuations, $\text{Mish}(x) =x \cdot \tanh(\ln(1 + e^x)) $. The use of the \texttt{Mish} activation ensures smoothness and non-negativity in the transformed output, and its exponential further strengthens the bounding effect. 
+We adopt the Mish activation for its smooth gradient behavior and unbounded positive support, which ensures stable approximation near the upper bound and allows negative equity values when appropriate.
+
+\paragraph{$\text{P}^I$: Equity Valuation Network with Investment}
+
+This subnetwork takes a 7-dimensional input vector: $(b_{i,t}, z_{i,t}, \eta_{i,t}, i_{i,t}, x_t, \hat{c}_{t}, \ln K_t)$. Compared to the non-investment case, it includes the investment cost $i_{i,t}$ as an additional input, reflecting the firm’s prospective capital outlay. The output transformation mirrors that of the $P^0$ network:
+\begin{equation}
+\text{P}^I = \text{P}_{\text{boundary}} - \exp(\text{Mish}(\cdot)).
+\end{equation}
+
+This shared output formulation across both subnetworks ensures consistency in value ranges and facilitates a coherent comparison between investment and non-investment scenarios.
+
+\paragraph{CombinedModel: Network Composition and Investment Boundary}
+
+The combined model takes a full tensor containing all relevant variables as input.
+
+\begin{itemize}
+  \item Non-investment network: $\text{P}^0 = \texttt{P}^0(b_{i,t}, z_{i,t}, \eta_{i,t}, x_t, \hat{c}_{t}, \ln K_t)$
+  \item Investment network: $\text{P}^I = \texttt{P}^I(b_{i,t}, z_{i,t}, \eta_{i,t}, i_{i,t}, x_t, \hat{c}_{t}, \ln K_t)$
+\end{itemize}
+
+The investment decision boundary is computed based on a comparison between the two value functions:
+\begin{equation}
+\bar{i} = \mathbb{I}_{\{P^I > P^0\}} 
+\end{equation}
+
+
+
+\paragraph{$\hat{P}$: Equity Valuation Network under Simulated Investment Paths}
+
+This module takes as input the 6-dimensional state vector $(b_{i,t}, z_{i,t}, \eta_{i,t}, x_t, \hat{c}_t, \ln K_t)$, and is designed to evaluate the equity value of a firm under a set of predefined investment paths $i \in \{i_k\}_{k=1}^N$.
+
+For each given state input, the model enumerates over the investment grid $\{i_k\}_{k=1}^N$ to compute the corresponding values $P^0$ and $P^I(i_k)$, and then evaluates:
+\begin{equation}
+\hat{P} = \frac{1}{N} \sum_{k=1}^{N} \max\{P^0, P^I(i_k)\}, \qquad P = \max\{0, \hat{P}\},
+\end{equation}
+where $\hat{P}$ is an intermediate variable representing the average of optimal equity valuations under the candidate investment strategies, and $P$ is the final output used to define the default threshold indicator:
+\begin{equation}
+\bar{z}_{i,t} = \mathbb{I}_{\{ \hat{P} \leq 0 \}}.
+\end{equation}
+
+\paragraph{$\text{Q}$: Bond Pricing Network}
+
+This network is used to predict the bond price $Q(b_{i,t}, z_{i,t}, \eta_{i,t}, x_t, \hat{c}_{t})$ given the firm and macroeconomic state variables. The input dimension is 5, and the output is a scalar representing the bond value.
+
+
+
+\subsection{Policy Function Network Architecture}
+
+To characterize firms' debt pricing functions and optimal debt choice boundaries under different scenarios, we design a joint neural network module \\ \texttt{SharedModel}. This module consists of two subnetworks: the optimal debt policy network in the non-investment case ($\text{bp}^0$) and the investment case ($\text{bp}^\text{I}$). This structure allows for end-to-end learning of both the debt valuation function and the corresponding policy functions.
+
+\paragraph{$\text{bp}_0$: Optimal Debt Strategy Network without Investment}
+
+This network takes as input the 5-dimensional vector $(b_{i,t}, z_{i,t}, \eta_{i,t}, x_t, \hat{c}_{t})$ and predicts the optimal debt ratio $b^{\prime}_{0}$ in the absence of investment, aiming to maximize the firm's equity value.
+
+To enhance training stability, we incorporate a gradient-based control mechanism: if the derivative of the bond price $Q$ with respect to debt $b$ is negative at a certain state, indicating that increasing debt reduces bond value, then the optimal debt policy is reset to the current debt level:
+\begin{equation}
+  b' = b, \quad \text{if } \frac{\partial Q}{\partial b} < 0
+\end{equation}
+
+\paragraph{$\text{bp}_I$: Optimal Debt Strategy Network with Investment}
+
+This network adopts the same structure and gradient-based control as $\text{bp}_0$, but its input vector has 6 dimensions, including the investment expenditure $i_{i,t}$. It predicts the optimal debt ratio $b^{\prime}_I$ under the investment scenario, with input features given by $(b_{i,t}, z_{i,t}, \eta_{i,t}, i_{i,t}, x_t, \hat{c}_{t})$.
+
+\paragraph{$\bar{z}^{value}, \bar{i}^{value}$: Default and Investment Boundary Networks}
+
+To more precisely capture the firm's financing decisions and default risk, we introduce two boundary estimation networks. These networks aim to recover the critical values of state variables that lead to changes in decision regimes:
+
+\begin{itemize}
+    \item $\bar{z}_{i,t}^{value}$: \textbf{Default Boundary}, defined as the minimum idiosyncratic productivity $z$ such that the equity valuation $\hat{P}$ is exactly zero;
+    \item $\bar{i}_{i,t}^{value}$: \textbf{Investment Boundary}, defined as the minimum investment intensity such that the investment valuation $P^I$ exceeds the non-investment valuation $P^0$.
+\end{itemize}
+
+These boundaries are originally expressed as indicator functions in the model:
+
+\begin{equation}
+\bar{z}_{i,t} = \mathbb{I}\{ \hat{P}_{i,t} \leq 0 \}, \qquad
+\bar{i}_{i,t} = \mathbb{I}\{ P^I_{i,t} > P^0_{i,t} \} ,
+\end{equation}
+
+However, since indicator functions are non-differentiable and do not provide explicit expressions for the boundary values, we further construct two neural networks to learn the precise values of $\bar{z}^{value}$ and $\bar{i}^{value}$:
+
+\begin{itemize}
+    \item $\bar{z}^{value}_{i, t} = \psi_z(b_{i,t}, \eta_{i,t}, x_t, \hat{c}_t, \ln K_t)$: outputs the value of $z$ such that $\hat{P} = 0$;
+    \item $\bar{i}^{value}_{i, t} = \psi_i(b_{i,t}, z_{i,t}, \eta_{i,t}, x_t, \hat{c}_{t}, \ln K_t)$: outputs the investment intensity such that $P^I = P^0$.
+\end{itemize}
+
+
+
+% \subsection{{Network Architecture for $\hat{c}$ Estimation}}
+\subsection{\texorpdfstring{Network Architecture for $\hat{c}$ Estimation}{Network Architecture for c-hat Estimation}}
+
+\subsubsection{$\text{FC}_1$ Network}
+
+To capture the investor's rational expectations $\big(\hat{c}^{f}_{t+1}, \ln K^{f}_{t+1}\big)$ employed by the SDF module—which is elaborated in detail in the following section—we begin with a linear benchmark grounded in traditional economic frameworks, and then introduce a nonlinear $\text{FC}_1$ network to overcome its limitations.
+
+
+\noindent\textbf{Linear Benchmark Model}
+
+Our linear specification follows the spirit of \citet{GomesSchmid2021}, building on the classic approximate-aggregation framework of \citet{KrusellSmith1998}. It assumes linear relationships between state variables and forecast targets, aligning with traditional linearized equilibrium equations.
+
+\noindent\textbf{Capital accumulation formulation.} 
+
+For capital, the log-linear specification takes the form:
+\begin{equation}
+\log K_{t+1} \;=\; a_1 + a_2\, x_t + a_3\, \hat{c}_t + \log K_t,
+\end{equation}
+closely related to the log-linear growth formulation:
+\begin{equation}
+\log\!\Big(\tfrac{K'}{K}\Big) \;=\; a_0 + a_1 x + a_2 \hat{c} + a_3 \phi .
+\end{equation}
+
+\noindent\textbf{Consumption forecasting rule.} 
+
+For consumption, we posit a parametric rule with state-dependent coefficients (potentially depending on next-period shocks $x',\phi'$):
+\begin{equation}
+\hat{c}' \;=\; b_0(x',\phi') + b_1(x',\phi')\, x + b_2(x',\phi')\, \hat{c} + b_3(x',\phi')\, \phi .
+\end{equation}
+Treating the current recovery rate $\phi$ as constant, we approximate these state-dependent coefficients with low-order polynomials, yielding the working linear form of $\text{FC}_1$ used in initial experiments.
+
+\noindent\textbf{Inputs and standardization.}  
+
+The linear model uses the state vector $\mathbf{s}_t \;=\; \big[x_t,\; \hat{c}_t,\; \ln K_t,\; x_{t+1},\; \ldots \big]\in\mathbb{R}^d$, with inputs standardized as $\tilde{\mathbf{s}}_t = (\mathbf{s}_t-\mu_x)\oslash\sigma_x$ (using dataset means $\mu_x$ and standard deviations $\sigma_x$). Predictions in physical units are recovered via inverse standardization:
+\begin{equation}
+\hat{c}^{\,f}_{t+1} = \mu_{c} + \sigma_{c}\,\hat{\tilde{c}}^{\,f}_{t+1}, \quad
+\ln K^{\,f}_{t+1} = \mu_{\ln K} + \sigma_{\ln K}\,\widehat{\widetilde{\ln K}}^{\,f}_{t+1}.
+\end{equation}
+
+
+\noindent\textbf{Limitations of the Linear Model}
+
+Empirically, this linear/polynomial parameterization exhibited notable drawbacks: (i) sluggish improvements in fit, with the $R^2$ metric converging slowly and occasionally stalling; (ii) difficulty capturing complex nonlinear interactions between state variables (e.g., threshold effects or non-monotonic relationships between $x_t$ and $\hat{c}_t$); and (iii) limited flexibility to adapt to state-dependent dynamics inherent in equilibrium equations. These limitations motivated the shift to a data-driven nonlinear framework.
+
+
+\noindent\textbf{$\text{FC}_1$ Nonlinear Network}
+
+We replace the hand-crafted linear rules with a data-driven multilayer perceptron (MLP) implementation of $\text{FC}_1$, learning the mapping end-to-end:
+\[
+(\hat{c}^{\,f}_{t+1},\, \ln K^{\,f}_{t+1}) \;=\; f_{\theta}(S_t),
+\]
+where $\theta$ denotes the MLP parameters.
+
+\noindent\textbf{Architecture.}
+
+We use two identical MLP instances (independent parameters, identical architecture) for the two targets, each operating in standardized space for numerical stability. Each MLP includes 3 hidden layers with 128/64/32 neurons, respectively, using ReLU activation functions to introduce nonlinearity, with output layers mapping to the standardized targets.
+
+\noindent\textbf{Inputs and standardization.} 
+
+Consistent with the linear benchmark, inputs are the state vector $\mathbf{s}_t$, standardized as $\tilde{\mathbf{s}}_t = (\mathbf{s}_t-\mu_x)\oslash\sigma_x$. The MLP outputs standardized targets:
+\[
+\hat{\tilde{c}}^{\,f}_{t+1} = \mathrm{FC_1}^{c}\!\left(\tilde{\mathbf{s}}_t\right), \quad
+\widehat{\widetilde{\ln K}}^{\,f}_{t+1} = \mathrm{FC_1}^{k}\!\left(\tilde{\mathbf{s}}_t\right),
+\]
+with physical units recovered via inverse standardization (same as the linear model for direct comparability).
+
+\noindent\textbf{Advantages over linear model.} 
+
+The MLP-based $\text{FC}_1$ offers three key improvements: (i) \emph{greater flexibility} to capture nonlinear, state-dependent interactions (subsuming the linear model as a special case when activation functions are linear); (ii) \emph{more stable optimization} via feature/target standardization and calibrated initialization; and (iii) \emph{superior empirical performance}, achieving higher $R^2$ and lower calibration errors.
+
+
+
+% \paragraph{$\text{FC}_1$ Network}
+
+% We design a data-driven multilayer perceptron that produces one-step-ahead forecasts $\big(\hat{c}^{f}_{t+1} \ln K^{f}_{t+1}\big)$ used by the SDF module. Concretely, we use two identical instances of an MLP, one for each target (independent parameters but identical architecture). Each network operates in standardized space for numerical stability.
+
+% \noindent\textbf{Inputs and targets.}
+% Let the state vector be
+% $\mathbf{s}_t \;=\; \big[x_t,\; \hat{c}_t,\; \ln K_t,\; x_{t+1},\; \ldots \big]\in\mathbb{R}^d$,
+% which may include additional state variables as needed. We maintain dataset means and standard deviations $(\mu_x,\sigma_x)$ for inputs and $(\mu_y,\sigma_y)$ for each target, stored with the model.
+
+% \noindent\textbf{Standardization.}
+% Inputs are standardized feature-wise and the networks predict standardized targets:
+% $\tilde{\mathbf{s}}_t = (\mathbf{s}_t-\mu_x)\oslash\sigma_x,
+% \hat{\tilde{c}}^{\,f}_{t+1} = \mathrm{FC_1}^{c}\!\left(\tilde{\mathbf{s}}_t\right),
+% \widehat{\widetilde{\ln K}}^{\,f}_{t+1} = \mathrm{FC_1}^{k}\!\left(\tilde{\mathbf{s}}_t\right)$.
+% Predictions in physical units are recovered via the inverse transform:
+% $\hat{c}^{\,f}_{t+1} = \mu_{c} + \sigma_{c}\,\hat{\tilde{c}}^{\,f}_{t+1},
+% \ln K^{\,f}_{t+1} = \mu_{\ln K} + \sigma_{\ln K}\,\widehat{\widetilde{\ln K}}^{\,f}_{t+1}$.
+
+% This network is designed to generate $(\hat{c}^f_{t+1}, \ln K^f_{t+1})$, representing the investor's rational expectations, which are used in the calculation of the SDF. The regression coefficients $(a_i)$ and $(b_j)$ are determined by submodels as functions of the state variables, allowing for heterogeneous prediction rules across different states. The structure is defined as follows:
+
+
+% \begin{itemize}
+%   \item Instead of using neural networks, each $a_j$ and $b_j$ is modeled as a fourth-order polynomial function of $x_{t+1}$:
+%   \begin{equation}
+%       b_j(x_{t+1}) = \sum_{k=0}^{4} \theta^{(b_j)}_k \cdot (x_{t+1})^k
+%   \end{equation}
+
+%   where $\theta^{(b_j)}_k$ are learnable polynomial coefficients shared across all samples.
+
+%   \item For each sample $(i)$, the model computes the following forward predictions:
+%   \begin{equation}
+%   \ln K_{t+1}^{f(i)} = a_1 + a_2 \cdot x_t^{(i)} + a_3 \cdot \hat{c}_t^{(i)} + \ln K_t^{(i)}
+%   \end{equation}
+
+%   \begin{equation}
+%   \hat{c}_{t+1}^{f(i)} = b_1 + b_2 \cdot x_t^{(i)} + b_3 \cdot \hat{c}_t^{(i)} + b_4 \cdot x_{t+1}^{(i)} + b_5 \cdot x_{t+1}^{(i)} x_t^{(i)} + b_6 \cdot x_{t+1}^{(i)} \hat{c}_t^{(i)}
+%   \end{equation}
+% \end{itemize}
+
+% This structure introduces nonlinearity and enhances the model's responsiveness to state transitions.
+
+\subsubsection{FC\textsubscript{2} Network}
+
+To compute the current-period estimates $\hat{c}^{\mathrm{cal}}_{t}$ and $\hat{k}^{\mathrm{cal}}_{t}$, we explore three candidate network architectures to identify the optimal structure for capturing firm-level heterogeneities and aggregate state dependencies: (1) a baseline FlatMLP, (2) a DeepSets model, and (3) our final choice, a SetTransformer-based module. We first introduce the two comparative structures, then detail the SetTransformer design and explain its superiority.
+
+
+\noindent\textbf{Comparative Architectures}
+
+\noindent\textit{FlatMLP}  
+This baseline model treats the firm-level data as a flat vector without explicit set structure. It flattens the $N \times 2$ firm-level $(b,z)$ samples into a 200-dimensional vector (for $N=100$) and concatenates it with the 3-dimensional aggregate context $\mathbf{g}_t = [x_t, \ln K^f_t, \hat{c}^f_t]$, forming a 203-dimensional input. A three-layer MLP with architecture $203 \rightarrow 128 \rightarrow 64 \rightarrow 1$ (for each prediction head) maps this vector to $\hat{c}^{\mathrm{cal}}_t$ and $\hat{k}^{\mathrm{cal}}_t$ using ReLU activations. This structure ignores permutation invariance, treating firm samples as ordered features.
+
+
+\noindent\textit{DeepSets}  
+Following the framework of \citet{DBLP:journals/corr/ZaheerKRPSS17}, this model explicitly handles the set nature of firm-level data through permutation-invariant operations:  
+
+- \textbf{Element-wise encoding}: Each $(b_{i,t}, z_{i,t})$ pair is encoded via a shared MLP $\phi$: $\mathbf{e}_i = \phi(b_{i,t}, z_{i,t})$ with architecture $2 \rightarrow 64 \rightarrow 64$;  
+
+- \textbf{Aggregation}: A mean pooling operation aggregates encoded elements: $\mathbf{m} = \frac{1}{N}\sum_i \mathbf{e}_i$;  
+
+- \textbf{Context fusion and prediction}: The pooled vector $\mathbf{m}$ is concatenated with $\mathbf{g}_t$, then mapped to outputs via a global MLP $\rho$: $(\hat{c}^{\mathrm{cal}}_t, \hat{k}^{\mathrm{cal}}_t) = \rho([\mathbf{m}; \mathbf{g}_t])$ with architecture $67 \rightarrow 64 \rightarrow 1$.  
+
+This structure enforces permutation invariance but lacks mechanisms to capture complex cross-firm interactions.
+
+
+\noindent\textbf{SetTransformer-based FC\textsubscript{2} (Final Model)}
+
+Our chosen architecture extends the permutation-invariant properties of DeepSets with self-attention to model higher-order interactions between firms, while preserving compatibility with variable $N$ (number of firms). The full pipeline is as follows:
+
+\begin{itemize}
+  \item \textbf{Inputs (set + context).} At time $t$, we use $N$ company samples from simulated data:
+  \[
+    \mathcal{S}_t=\{(b_{i,t},\, z_{i,t})\}_{i=1}^{N}, \quad \text{e.g., } N=100,
+  \]
+  paired with a 3-dimensional aggregate context vector:
+  \[
+    \mathbf{g}_t=\big[x_t,\, \ln K^{f}_t,\, \hat{c}^{\,f}_t\big]\in\mathbb{R}^{3}.
+  \]
+  The set $\mathcal{S}_t$ is treated as permutation-invariant (order-free).
+
+  \item \textbf{Token embedding ($2\!\to\! d$).} Each $(b_{i,t},z_{i,t})$ pair is linearly embedded into a $d$-dimensional token:
+  \[
+    \mathbf{e}^{(0)}_{i} \;=\;
+    W_e\!\begin{bmatrix} b_{i,t}\\ z_{i,t}\end{bmatrix} + \boldsymbol{\beta}_e
+    \;\in\; \mathbb{R}^{d},
+  \]
+  where $d \in \{64, 128\}$ in practice.
+
+  \item \textbf{Transformer Encoder (2 layers).} A two-layer encoder with multi-head self-attention (MHSA) captures cross-firm dependencies:
+  \[
+  \begin{aligned}
+    \mathbf{h}^{(\ell)}_i &= \mathrm{MHSA}^{(\ell)}\!\big(\mathbf{e}^{(\ell-1)}_i,\{\mathbf{e}^{(\ell-1)}_j\}_{j=1}^{N}\big) + \mathbf{e}^{(\ell-1)}_i,\\
+    \mathbf{e}^{(\ell)}_i &= \mathrm{FFN}^{(\ell)}\!\big(\mathrm{LN}(\mathbf{h}^{(\ell)}_i)\big) + \mathbf{h}^{(\ell)}_i,\qquad \ell=1,2,
+  \end{aligned}
+  \]
+  with residual connections and LayerNorm (LN) for stable training.
+
+  \item \textbf{Set pooling (mean).} A permutation-invariant representation is obtained via mean pooling:
+  \[
+    \mathbf{m}_t=\frac{1}{N}\sum_{i=1}^{N}\mathbf{e}^{(2)}_i \in \mathbb{R}^{d}.
+  \]
+
+  \item \textbf{Fusion with context.} The pooled set embedding is concatenated with the aggregate context:
+  \[
+    \mathbf{u}_t=\big[\mathbf{m}_t;\,\mathbf{g}_t\big]\in\mathbb{R}^{d+3}.
+  \]
+
+  \item \textbf{Prediction heads (disjoint parameters).} Two separate heads map $\mathbf{u}_t$ to the final estimates:
+  \[
+    \textsc{c-head}(\mathbf{u}_t)=
+    \mathrm{Linear}(d{+}3,64)\rightarrow \mathrm{GELU}\rightarrow
+    \mathrm{Linear}(64,64)\rightarrow \mathrm{GELU}\rightarrow
+    \mathrm{Linear}(64,1),
+  \]
+  \[
+    \textsc{k-head}(\mathbf{u}_t)=
+    \mathrm{Linear}(d{+}3,64)\rightarrow \mathrm{GELU}\rightarrow
+    \mathrm{Linear}(64,64)\rightarrow \mathrm{GELU}\rightarrow
+    \mathrm{Linear}(64,1).
+  \]
+\end{itemize}
+
+
+\noindent\textbf{Rationale for Selecting SetTransformer}
+
+The SetTransformer-based FC\textsubscript{2} outperforms the alternatives due to three key advantages:  
+(i) \emph{Modeling cross-firm interactions}: Unlike FlatMLP (order-dependent) and DeepSets (only mean aggregation), the self-attention mechanism captures pairwise and higher-order relationships between firms (e.g., how a firm's $b_i$ influences the interpretation of another's $z_j$), critical for aggregating heterogeneous firm behavior.  
+(ii) \emph{Flexibility}: It avoids the oversimplification of mean-only aggregation, better adapting to varying $N$ in inference.  
+(iii) \emph{Empirical performance}: In experiments, it achieved the highest $R^2$ compared to FlatMLP and DeepSets, which is above 97\%. 
+
+
+% \paragraph{FC\textsubscript{2} Network}\label{sec:fc2-set}
+
+% To compute the current-period estimates $\hat{c}^{\mathrm{cal}}_{t}$ and $\hat{k}^{\mathrm{cal}}_{t}$, we introduce a SetTransformer-based module.
+
+% \begin{itemize}
+%   \item \textbf{Inputs (set + context).} At time $t$, Obtain $(b, z)$ distribution samples of $N$ companies from our simulated data
+%   \[
+%     \mathcal{S}_t=\{(b_{i,t},\, z_{i,t})\}_{i=1}^{N}, \quad \text{e.g., } N=100,
+%   \]
+%   and build a structured context vector with observable state variables
+%   \[
+%     \mathbf{g}_t=\big[x_t,\, \ln K^{f}_t,\, \hat{c}^{\,f}_t\big]\in\mathbb{R}^{3}.
+%   \]
+%   The set $\mathcal{S}_t$ is treated as \emph{permutation-invariant} (order-free).
+
+%   \item \textbf{Token embedding ($2\!\to\! d$).} Each pair $(b_{i,t},z_{i,t})$ is linearly embedded into a $d$-dimensional token:
+%   \[
+%     \mathbf{e}^{(0)}_{i} \;=\;
+%     W_e\!\begin{bmatrix} b_{i,t}\\ z_{i,t}\end{bmatrix} + \boldsymbol{\beta}_e
+%     \;\in\; \mathbb{R}^{d},
+%   \]
+%   where $d\in\{64,128\}$ is typical.
+
+%   \item \textbf{Transformer Encoder (2 layers).} Apply a two-layer encoder to $\{\mathbf{e}^{(0)}_i\}_{i=1}^{N}$, with multi-head self-attention (MHSA), position-wise feed-forward networks (FFN), residual connections, and LayerNorm (LN):
+%   \[
+%   \begin{aligned}
+%     \mathbf{h}^{(\ell)}_i &= \mathrm{MHSA}^{(\ell)}\!\big(\mathbf{e}^{(\ell-1)}_i,\{\mathbf{e}^{(\ell-1)}_j\}_{j=1}^{N}\big) + \mathbf{e}^{(\ell-1)}_i,\\
+%     \mathbf{e}^{(\ell)}_i &= \mathrm{FFN}^{(\ell)}\!\big(\mathrm{LN}(\mathbf{h}^{(\ell)}_i)\big) + \mathbf{h}^{(\ell)}_i,\qquad \ell=1,2.
+%   \end{aligned}
+%   \]
+
+%   \item \textbf{Set pooling (mean).} Obtain a permutation-invariant representation via mean pooling:
+%   \[
+%     \mathbf{m}_t=\frac{1}{N}\sum_{i=1}^{N}\mathbf{e}^{(2)}_i \in \mathbb{R}^{d}.
+%   \]
+
+%   \item \textbf{Fusion with context.} Concatenate the pooled set embedding with the context vector:
+%   \[
+%     \mathbf{u}_t=\big[\mathbf{m}_t;\,\mathbf{g}_t\big]\in\mathbb{R}^{d+3}.
+%   \]
+
+%   \item \textbf{Prediction heads (disjoint parameters).} Two heads map $\mathbf{u}_t$ to $\hat{c}^{\mathrm{cal}}_{t}$ and $\hat{k}^{\mathrm{cal}}_{t}$, respectively:
+%   \[
+%     \textsc{c-head}(\mathbf{u}_t)=
+%     \mathrm{Linear}(d{+}3,64)\rightarrow \mathrm{GELU}\rightarrow
+%     \mathrm{Linear}(64,64)\rightarrow \mathrm{GELU}\rightarrow
+%     \mathrm{Linear}(64,1),
+%   \]
+%   \[
+%     \textsc{k-head}(\mathbf{u}_t)=
+%     \mathrm{Linear}(d{+}3,64)\rightarrow \mathrm{GELU}\rightarrow
+%     \mathrm{Linear}(64,64)\rightarrow \mathrm{GELU}\rightarrow
+%     \mathrm{Linear}(64,1).
+%   \]
+% \end{itemize}
+
+% \noindent\textit{Remarks.} (i) The module is invariant to permutations of the $(b,z)$ samples in $\mathcal{S}_t$; (ii) mean pooling allows varying $N$ at inference without architectural changes; (iii) self-attention captures higher-order interactions within the $(b,z)$ set before fusing with $(x_t,\ln K^{f}_t,\hat{c}^{\,f}_t)$ to produce $\hat{c}^{\mathrm{cal}}_{t}$ and $\hat{k}^{\mathrm{cal}}_{t}$.
+
+% To compute the current-period estimates $\hat{c}^{cal}_t$ and $\hat{k}^{cal}_t$, we introduce a separate neural network module, $FC_2$, with the following architecture:
+
+% \begin{itemize}
+%   \item The input variable is defined as $x = \left(x_t,\, b_{i,t}^{(1:N)},\, z_{i,t}^{(1:N)}\right) \in \mathbb{R}^{2N+1}$
+
+%   \item The network architecture for predicting $\hat{c}_t$ is as follows:
+%   \[
+%   \texttt{c\_net}(x) = \text{Linear}(2N+1, 64) \rightarrow \text{ReLU} \rightarrow \text{Linear}(64, 64) \rightarrow \text{ReLU} \rightarrow \text{Linear}(64, 1)
+%   \]
+
+%   \item The network used for $\hat{k}_t$ prediction shares the same architecture but uses separate, non-shared parameters.
+% \end{itemize}
+
+
+\subsection{SDF Model}
+
+% The numerical algorithm employed to solve for the SDF within a discrete-time Markovian environment, featuring Epstein-Zin-Weil recursive preferences is as follows: This approach, grounded in the theoretical work of Hansen and Scheinkman (2012), transforms the complex, nonlinear fixed-point problem inherent in solving the model into a more tractable sequence of linear and simplified nonlinear problems. Specifically, the method hinges on solving a Perron-Frobenius eigenvalue problem to construct a risk-adjusted probability measure, which significantly simplifies the subsequent calculations. The implementation, codified in the \texttt{sdf\_eigen\_solver.py} script, adheres to this framework and incorporates specific numerical optimizations, such as the Log-Sum-Exp technique, to ensure computational stability and robustness.
+
+% The algorithm operates on a model where the economy is described by a state vector $s_t = (x_t, c_t)$, which follows a Markov process. Here, $x_t$ represents an exogenous state variable, while $c_t$ is an endogenous variable such as the log consumption-capital ratio. The consumer's preferences are captured by a recursive utility function, and our primary objective is to find its normalized representation, $f(s_t)$, defined by the relation $(V_t/C_t)^{1-\rho} = f(s_t)$, where $V_t/C_t$ is the consumption-normalized value function and $\rho$ is the inverse of the elasticity of intertemporal substitution (EIS). The solution for $f(s)$ is obtained through a four-step procedure.
+
+% The first step reformulates the problem to find the principal eigenvalue $\lambda$ and its corresponding positive eigenvector $\phi(s)$ of a linear operator $\mathcal{T}$. This is expressed by the Perron-Frobenius eigenvalue equation $\mathcal{T}\phi(s) = \lambda \phi(s)$, where the operator is defined as $(\mathcal{T}\phi)(s_t) = E_t [ \exp((1-\gamma)\kappa(s_t, s_{t+1})) \cdot \phi(s_{t+1}) ]$. The term $\kappa(s_t, s_{t+1})$ denotes the log consumption growth rate, and $\gamma$ is the coefficient of relative risk aversion. To enhance numerical stability, particularly against overflow or underflow from the exponential term, the implementation solves for the logarithms $h(s) = \log \phi(s)$ and $\eta = \log \lambda$. The expectation is computed using the Log-Sum-Exp trick, which involves factoring out the maximum value within the exponential function before summation. This step is solved iteratively until $h(s)$ and $\eta$ converge.
+
+% Once the eigenvector $\phi(s)$ and the log-eigenvalue $\eta$ are determined, the second step introduces an auxiliary function $g(s)$ via the transformation $f(s) = g(s) \cdot \phi(s)^{1/\alpha}$, where $\alpha = (1-\gamma)/(1-\rho)$. This change of variables uses the eigenvector to define a risk-adjusted (or distorted) probability measure, under which the fixed-point problem for $g(s)$ becomes more tractable. The iteration for the fixed point $\hat{g}(s)$ is given by $g_{k+1}(s) = ( \exp(-\xi) \cdot \tilde{E}_t [ g_k(s_{t+1})^\alpha ] )^{1/\alpha}$, where $\tilde{E}_t[\cdot]$ is the expectation under the new measure and $\xi = \delta - \eta/\alpha$ is an adjusted discount rate, with $\delta = -\log\beta$. This iterative process continues until convergence to the solution $\hat{g}(s)$.
+
+% The third step is straightforward, recovering the final solution for our target function, $\hat{f}(s)$, by applying the inverse transformation from the previous step: $\hat{f}(s) = \hat{g}(s) \cdot \phi(s)^{1/\alpha}$. This yields the numerical solution for the normalized value function representation across the discretized state space grid.
+
+% Finally, with the solution $\hat{f}(s)$ obtained, the Stochastic Discount Factor $M_{t+1}$ is computed using the formula:
+% \begin{equation}
+%   M_{t+1} = \beta \left(\frac{C_{t+1}}{C_t}\right)^{-\gamma} \cdot \hat{f}(s_{t+1})^{\frac{\rho-\gamma}{1-\rho}} \cdot \left(E_t\left[\hat{f}(s_{t+1})^\alpha\right]\right)^{-\frac{\rho-\gamma}{1-\gamma}}
+% \end{equation}
+
+
+% In the implementation, the expectation term $E_t[\cdot]$ for each state $s_t$ is calculated numerically using Gaussian-Hermite quadrature, which integrates over the set of possible shocks to the system. This process yields the conditional mean $E_t[M_{t+1}]$ and conditional standard deviation $\sigma_t[M_{t+1}]$ of the SDF for each point in the state space. Figure \ref{fig:results_en} illustrates the key outputs generated by this four-step algorithm, displaying the computed functions and the resulting SDF moments across the state space.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\textwidth]{image/SDF&FC.png}
+\caption{\textbf{SDF Architecture}}
+\label{fig:sdfarc}
+\end{figure}
+
+We propose a structured neural–network architecture for estimating the SDF from the state vector
+\(S_t=(x_t,\,x_{t+1},\,\hat c_t,\,\ln K_t)\).
+As illustrated in Figure~\ref{fig:sdfarc}, the framework comprises two key components:
+(i) the linear forecaster \(\mathrm{FC}_1\), introduced in the preceding section, and
+(ii) a state-dependent wealth sub-network \(\hat w(\cdot)\) that maps an augmented state into the requisite wealth metric.
+
+Concretely, we pass the state $S_t$ through $\mathrm{FC}_{1}$ to produce one–step–ahead forecasts used by the SDF:
+\begin{equation}
+(\hat{c}^{\,f}_{t+1},\, \ln K^{\,f}_{t+1}) \;=\; \mathrm{FC}_{1}(S_t).
+\end{equation}
+
+% We initially adopt a linear specification in the spirit of \citet{GomesSchmid2021}, rooted in the classic approximate-aggregation framework of \citet{KrusellSmith1998}. In this specification, capital accumulation is log–linear in the aggregate state,
+% \begin{equation}
+% \log K_{t+1} \;=\; a_1 + a_2\, x_t + a_3\, \hat{c}_t + \log K_t,
+% \end{equation}
+% which is closely related to the log–linear growth formulation
+% \begin{equation}
+% \log\!\Big(\tfrac{K'}{K}\Big) \;=\; a_0 + a_1 x + a_2 \hat{c} + a_3 \phi .
+% \end{equation}
+
+% Since next–period consumption is not predetermined, we posit a parametric forecasting rule with coefficients that may depend on the realization of next–period shocks,
+% \begin{equation}
+% \hat{c}' \;=\; b_0(x',\phi') + b_1(x',\phi')\, x + b_2(x',\phi')\, \hat{c} + b_3(x',\phi')\, \phi .
+% \end{equation}
+
+% Following this idea, we take the current recovery rate $\phi$ as constant and approximate the state–dependent coefficients with low–order polynomials, which yields the working linear form of $\mathrm{FC}_{1}$ used in our initial experiments.
+
+% Empirically, however, this linear/polynomial parameterization delivered sluggish improvements in fit—the $R^2$ metric often converged slowly and occasionally stalled. We therefore replace the hand–crafted rules with a data–driven multilayer perceptron implementation of $\mathrm{FC}_{1}$ (architecture described earlier), learning the mapping
+% \(
+% (\hat{c}^{\,f}_{t+1},\, \ln K^{\,f}_{t+1}) \;=\; f_{\theta}(S_t)
+% \) end–to–end. The MLP offers (i) \emph{greater flexibility} to capture nonlinear, state–dependent interactions (subsuming the linear model as a special case); (ii) \emph{more stable optimization} via feature/target standardization and calibrated initialization; and (iii) \emph{better empirical performance}, achieving higher in–/out–of–sample $R^2$ and lower calibration errors. We retain the linear form for ablations and interpretability but use the MLP–based $\mathrm{FC}_{1}$ as our baseline due to its superior fit and robustness.
+
+
+% Concretely, we first pass \(S_t\) through \(\mathrm{FC}_1\) to obtain a low-dimensional representation
+% \begin{equation}
+%     \hat{c}^f_{t+1}, \ln K^f_{t+1}=\mathrm{FC}_1(S_t)
+% \end{equation}
+
+% For now, we assume that \textbf{FC$_1$} takes the form of a set of 
+% \emph{parameterized rational expectations forecasting rules} 
+% that jointly describe the evolution of capital stock and consumption growth.
+% Specifically, the current assumed form is given by:
+
+% \begin{equation}
+% \log K_{t+1} 
+% = a_1 + a_2\, x_t + a_3\, \hat{c}_t + \log K_t,
+% \quad
+% \hat{c}_{t+1}
+% = b_1 + b_2\, x_t + b_3\, \hat{c}_t
+% + b_4\, x_{t+1} + b_5\, x_{t+1} x_t 
+% + b_6\, x_{t+1} \hat{c}_t.
+% \end{equation}
+
+% This specification builds on the approach of \cite{GomesSchmid2021},
+% and originates from the classic framework of \cite{KrusellSmith1998},
+% in which the growth rate of the capital stock is parameterized 
+% as a log-linear function of the aggregate state:
+% \begin{equation}
+%    \log\!\Big(\frac{K'}{K}\Big)
+% = a_0 + a_1  x + a_2 \hat{c} + a_3 \phi. 
+% \end{equation}
+
+% For consumption growth, since next-period consumption is not predetermined, 
+% a similar parametric form of forecasting rule is adopted, but the coefficients 
+% are allowed to depend on the realization of next-period shocks, 
+% so as to better capture the time variation in the conditional moments of consumption growth:
+% \begin{equation}
+%      \hat{c}' 
+% = b_0(x', \phi') 
+% + b_1(x', \phi')  x 
+% + b_2(x', \phi')  \hat{c} 
+% + b_3(x', \phi') \phi.
+% \end{equation}
+
+
+
+% Following this idea, we regard the current recovery rate~$\phi$ as constant.
+% We then approximate the state-dependent coefficients using polynomial functions,
+% which allows us to simplify the forecasting rules to the current form of~\textbf{FC$_1$}.
+% It should be emphasized that this specification serves as an initial and tractable 
+% parametric structure for computation and analysis.
+
+% It can be further refined and flexibly extended to higher-order 
+% forms as needed for future research questions and numerical accuracy.
+
+We then concatenate this representation with the original state,
+\(\tilde S_t=[\hat{c}^f_{t+1}, \ln K^f_{t+1}\Vert S_t]\), and feed \(\tilde S_t\) into \(\hat w\) to obtain the implied wealth
+\(\hat w_t, \hat w_{t+1}=\hat w(\tilde S_t)\).
+Given \(\hat w_t\) and its one-period-ahead counterpart \(\hat w_{t+1}\), the SDF is computed as
+
+\begin{align}\label{eq:M}
+M(S,S')
+= \beta^{\kappa}\,
+  \exp\!\Bigl[-\gamma(\ln K_{t+1}^{f}-\ln K_t)
+               -\tfrac{\kappa}{\sigma}(\hat c_{t+1}^{f}-\hat c_t)\Bigr]
+  \Bigl(\tfrac{\hat w(\tilde S')}{\hat w(\tilde S)-e^{\hat c_t}}\Bigr)^{\kappa-1}.
+\end{align}
+
+We achieve the coupling between $\mathrm{FC}_1$ and the SDF with a two-stage training procedure (see Section ~\ref{sec:training}).
+In the \emph{Episode 1} stage, we jointly estimate the initial parameters of \(\mathrm{FC}_1\) and the wealth sub--network \(\hat w(\cdot)\) by minimizing the primary SDF loss—transformed via AiO—together with soft constraints on the first and second moments of \(M\).  
+Building on this initialization, the subsequent \emph{Episode 2 and beyond} stage simultaneously optimizes the original SDF objective and an additional forecasting loss for \(\mathrm{FC}_1\).  
+This composite objective further refines the model, enabling it to capture richer state dependence while maintaining both pricing accuracy and statistical coherence.
+% \paragraph{Episode 1 objective.}
+% We jointly train \(\mathrm{FC}_1\) and \(\hat w(S)\) by minimising
+% \(
+% \mathcal{L}_{\text{SDF\&FC}_1}^{(1)} = \lambda_1^{SDF} \cdot \mathcal{L}_{\text{SDF}} + \lambda_2^{SDF} \cdot \mathcal{L}_{\text{mom1}} + \lambda_3^{SDF} \cdot \mathcal{L}_{\text{mom2}}
+% \),
+% where the components are
+
+% \begin{itemize}
+% \item \emph{SDF consistency:}
+%       \(
+%         \mathcal L_{\text{SDF}}
+%         = \mathbb E_{(S,S',S'')}
+%           [\,f_{w}(S,S';\theta^{w})\,f_{w}(S,S'';\theta^{w})\,].
+%       \)
+% \begin{align}\label{eq:f_kernel}
+% f_{w}(S,S';\theta^{w})
+% = \beta^{\kappa}
+%   \exp\!\Bigl[(1-\gamma)\bigl(\ln K_{t+1}^{f}-\ln K_t\bigr)\Bigr]
+%   \exp\!\Bigl[-\tfrac{\kappa}{\sigma}\bigl(\hat c_{t+1}^{f}-\hat c_t\bigr)\Bigr]
+%   \Bigl[
+%     \hat w(S')^{\kappa}
+%     -\bigl(\hat w(S)-e^{\hat c_t}\bigr)^{\kappa}
+%   \Bigr],
+% \end{align}
+% with parameters \(\theta^{w}\).
+
+% \item \emph{Mean constraint for \(\ln M\):}
+%       Let
+%       \(
+%         \underline{\mu}_{\ln M} \;\le\;
+%         \mu_{\ln M} \;:=\; \mathbb{E}\!\left[\ln M\right]
+%         \;\le\; \overline{\mu}_{\ln M},.
+%       \)
+%       Using the smooth-step
+%       \(
+%         \operatorname{step}_{\delta}(z)=1/(1+e^{-z/\delta}),\;
+%         \delta>0,
+%       \)
+%         \[
+%         \mathcal{L}_{\text{mom1}}
+%         =
+%         \operatorname{step}_{\delta}\!\bigl(\underline{\mu}_{\ln M}-\mu_{\ln M}\bigr)\,
+%         \bigl(\underline{\mu}_{\ln M}-\mu_{\ln M}\bigr)^{2}
+%         \;+\;
+%         \operatorname{step}_{\delta}\!\bigl(\mu_{\ln M}-\overline{\mu}_{\ln M}\bigr)\,
+%         \bigl(\mu_{\ln M}-\overline{\mu}_{\ln M}\bigr)^{2},
+%         \]
+
+% \item \emph{Variance constraint for \(\ln M\):}
+% Define the conditional variance of the log–discount factor as
+% \[
+%   \sigma_{\ln M}^{2}
+%   \;:=\;
+%   \mathbb{E}\!\bigl[(\ln M)^{2}\bigr]
+%   - \mu_{\ln M}^{2}
+%   \;\le\;
+%   \overline{\sigma}^{2}_{\ln M},
+% \]
+% where \(\overline{\sigma}^{2}_{\ln M}\) is the prescribed upper bound.  
+% The corresponding smooth‐step penalty is
+% \[
+% \mathcal{L}_{\text{mom2}}
+% =
+% \operatorname{step}_{\delta}\!\bigl(\sigma_{\ln M}^{2}-\overline{\sigma}^{2}_{\ln M}\bigr)\,
+% \bigl(\sigma_{\ln M}^{2}-\overline{\sigma}^{2}_{\ln M}\bigr)^{2},
+% \]
+% with \(\operatorname{step}_{\delta}(\cdot)\) denoting the smooth‐step function of bandwidth~\(\delta\).
+% \end{itemize}
+
+% Weights \(\lambda_{1:3}\) are updated by the GradNorm rule and normalised to sum to one.
+
+% \paragraph{Episode 2 and beyond.}
+% From the second episode onward, the linear forecaster is additionally
+% regularised by the MSE
+% \(
+%   \mathcal L_{\text{FC}}
+%   = N^{-1}\sum_{i}(\hat c_{t+1}^{(i)}-\hat c_{t+1}^{f(i)})^{2}.
+% \)
+% The global objective becomes
+% \[
+% \mathcal{L}_{\text{SDF\&FC}_1}^{(e \geq 2)} = \lambda_1^{SDF} \cdot \mathcal{L}_{\text{SDF}} + \lambda_2^{SDF} \cdot \mathcal{L}_{\text{mom1}} + \lambda_3^{SDF} \cdot \mathcal{L}_{\text{mom2}} + \lambda_4^{SDF} \cdot \mathcal{L}_{\text{FC}_1},
+%   \qquad
+%   \sum_{i=1}^{4}\lambda_i=1,
+% \]
+% with \(\lambda_{1:4}\) again determined by GradNorm.
+% This unified training scheme aligns macro-level pricing consistency with
+% micro-level state prediction accuracy, thereby delivering a coherent and
+% data-efficient estimate of the SDF.
+
+
+
+
+\subsection{Flow-Based Generator for Initial Leverage Distribution}
+
+\cite{RezendeMohamed2015} pioneered the use of \textit{normalizing flows} to address a key limitation of classical variational inference: the restricted capacity of simple posterior families, such as mean-field Gaussians, to capture the true latent structure.
+By transforming a simple initial density through a sequence of learnable, invertible mappings, normalizing flows enable the construction of highly flexible, context-dependent posterior distributions that better approximate complex, multi-modal targets.
+In our study, we adopt this framework to model the conditional distribution of firm leverage $b$ given macroeconomic or firm-specific states.
+The invertibility of the flow ensures that the resulting mapping conserves probability mass and admits an exact density via the change-of-variables formula.
+This makes the learned posterior both tractable and expressive, providing a theoretically grounded way to capture rich firm-level heterogeneity in a fully data-driven, end-to-end differentiable manner.
+
+To model the initial distribution of firm leverage $b \in [0,1]$, we design a conditional generative module based on the framework of normalizing flows. This model generates flexible, state-dependent probability distributions over a discretized leverage grid, accommodating non-Gaussian features such as skewness and multimodality that are often observed in empirical firm-level data. Its learnable structure allows it to be further trained to approximate the equilibrium leverage distribution induced by the policy function and the simulated macroeconomic system.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.45\textwidth]{image/DistributionNet.png}
+\caption{Given latent noise and macroeconomic context $c$, 
+the model generates unnormalized logits $h^k$ 
+and a context-driven bias $\alpha_k$ via separate MLPs.
+These are combined and mapped through a Softmax layer 
+to yield a flexible categorical distribution
+$p(b_k | c)$ over $K$ bins. This flow-based design captures diverse, right-skewed, or multimodal shapes, 
+reflecting heterogeneous firm financial conditions conditioned on macroeconomic states.}
+\label{fig:FlowNet}
+\end{figure}
+
+
+\textbf{Model Overview} To flexibly model complex initial distributions over firm states such as leverage $b \in [0,1]$, we adopt a \textit{normalizing flow} framework. The core idea is to construct a \textbf{learnable, invertible transformation} \( f_\theta \) that maps a simple base distribution (e.g., Gaussian) into a rich, context-dependent target distribution.
+
+Let \( noise \sim p_0(z) \) be a latent variable drawn from a tractable prior (e.g., Gaussian). The flow model transforms it into the observation space via:
+\[
+h = f_\theta(noise;\ \text{context}),
+\]
+where \texttt{context} represents macroeconomic or firm-specific conditions that influence the output distribution.
+
+Due to the invertibility of \( f_\theta \), the conditional density of the latent output variable \( h \) can be computed using the change-of-variables formula:
+\begin{equation}
+p(h \mid \text{context}) = p_0(f_\theta^{-1}(h;\ \text{context})) \cdot \left| \det \mathbf{J}_{f_\theta^{-1}}(h) \right|,
+\end{equation}
+
+where \( \mathbf{J}_{f_\theta^{-1}} \) denotes the Jacobian of the inverse transformation. This formulation ensures \textit{probability conservation} during transformation and enables both efficient sampling and exact density evaluation.
+
+To induce skewness in the output distribution, we design a context-dependent biasing mechanism. Given macroeconomic context $c \in \mathbb{R}$, we compute a skewness coefficient $\alpha(c)$ via a nonlinear transformation:
+\begin{equation}
+\alpha(c) = \gamma \cdot \text{Softplus} \left( \mathbf{W}_2 \tanh(\mathbf{W}_1 c + \mathbf{b}_1) + b_2 \right),
+\end{equation}
+where $\gamma > 0$ controls the overall skew intensity. The coefficient $\alpha(c)$ is then used to apply a linear offset to the output logits before Softmax normalization:
+\begin{equation}
+b = \text{h} - \alpha(c) \cdot h
+\end{equation}
+
+In our implementation, the normalizing flow module is designed to generate 
+a continuous leverage variable $b \in [0,1]$ that is fully invertible 
+and conditioned on both latent noise and macroeconomic context. 
+
+To simplify the sampling of leverage in this preliminary version, 
+we discretize the continuous output $b$ to keep it within a controlled range, 
+rather than allowing fully continuous realizations.  
+This makes the initialization procedure more transparent and manageable.  
+In future extensions, this discretization step can be removed 
+or adjusted as needed to allow for fully continuous firm-level heterogeneity.
+
+To map this continuous output into a simplified discrete state representation for firm-level initialization, we partition the unit interval 
+into $K$ non-overlapping bins 
+$\{ [\,b_{k-1},\, b_k\,] \}_{k=1}^K$.
+
+Formally, the probability of $b$ falling into bin $k$ is defined by:
+\[
+p_k = \Pr(b \in [b_{k-1}, b_k])
+= \int_{b_{k-1}}^{b_k} p(b) \, db.
+\]
+
+In practice, we estimate these probabilities via Monte Carlo integration 
+based on samples drawn from the continuous flow output. 
+This discretization step is applied solely as a post-processing procedure 
+and does not interfere with the training of the continuous flow parameters, 
+thereby preserving the model's invertibility and exact density evaluation 
+throughout the learning process.
+
+This design enables the model to generate highly non-Gaussian distributions—including right-skewed, bimodal, or concentrated forms—that reflect heterogeneity in firm behavior under different macroeconomic conditions. In particular, large values of $\alpha(c)$ push the distribution mass toward lower leverage values.
+
+\textbf{Model Advantages and Interpretability} 
+The proposed generator offers several key advantages. First, it enables rich distributional modeling, capable of generating skewed, multimodal, or near-uniform leverage distributions as needed. Second, it incorporates economic interpretability by making the shape of the distribution depend on the macroeconomic context. Finally, by directly producing a categorical distribution over leverage bins, it facilitates efficient Monte Carlo sampling and downstream firm initialization.
+
+\textbf{Illustrative Output} 
+As visualized in Figure~\ref{fig:b_distribution_samples}, the sampled leverage distributions vary significantly with $c$, demonstrating clear right skewness when $\alpha(c)$ is large. This property is crucial for mimicking real-world firm heterogeneity and initializing firm states in simulation.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{image/b_distributon.png}
+\caption{Sampled discrete distributions over leverage $b \in [0,1]$ under different macroeconomic contexts. The model generates diverse and right-skewed distributions, reflecting heterogeneous firm financial conditions.}
+\label{fig:b_distribution_samples}
+\end{figure}
+
+
+
+\subsection{Data Format}
+
+The dataset generated through the simulation procedure consists of multiple \textbf{data units}, as illustrated in Figure~\ref{fig:dataset}. Each data unit corresponds to an individual firm (e.g., firm \(i\)) and essentially represents a time-series sequence produced by the simulation process specific to that firm.
+
+More specifically, each unit contains the dynamic evolution from the initial period \(t_0\) to the next period \(t_1\), and further to the extended period \(t_1'\). This sequence encapsulates the full process of state updates, policy execution, and value evaluation.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{image/data_structure.png}
+\caption{\textbf{Schematic Illustration of Data Structure:} This diagram illustrates the micro-agent state sampling and structuring mechanism. The right side shows the \textbf{State Generator}, consisting of $p$ independent sample paths that define and evolve agent-specific state vectors $(b_i, z_i)$ based on policy functions. The left side, labeled \textbf{Data}, represents the aggregated batch of these agent-level states, effectively forming the input tensor to the model.}
+\label{fig:dataset}
+\end{figure}
+
+\subsection{Loss Function}
+% 公式之间稍微解释一下，正文提一下b的采样方法，然后具体的细节放在appendix
+This study constructs several sub-networks using deep neural networks, including the policy function, bond pricing function, equity pricing function, and forecasting modules for firms. The overall loss function consists of the following components:
+
+\begin{itemize}
+    \item $\Xi^{Q}(\Theta^Q)$: Used for solving the bond price function $Q(b,z,\eta,S)$, composed of squared Euler residuals and boundary condition errors;
+    \item $\Xi^S(\Theta)$: Used for solving the equity price and policy functions, including $P^0, P^I, \hat{P}$ and their first-order conditions;
+    \item $\Xi^{FC}$: Used to train the forecasting module and ensure the rational expectations condition holds.
+\end{itemize}
+
+\noindent \textbf{All-in One Operator:}
+
+The overall loss function is composed of several modules, each designed to minimize the errors in the model's core economic conditions. The construction of these loss functions for the bond and equity pricing modules relies critically on the "All-in-One" (AiO) operator to ensure computational tractability. This technique transforms computationally prohibitive nested expectations into a single, unified expectation that is amenable to stochastic gradient descent.
+
+In the universal case, to solve for a decision function, we must minimize the residuals of the model's Euler equations. A generic Euler equation takes the form of a conditional expectation:
+$$
+E[f(m, s, x, m', s', x')|\epsilon] = 0
+$$
+where the expectation is over the stochastic shock $\epsilon$. In this general representation, $m$ and $s$ denote the vectors of exogenous and endogenous state variables, respectively, at the current period. Exogenous states, like aggregate productivity, evolve independently, driven by the stochastic shock $\epsilon$. Endogenous states, such as an agent's individual wealth, depend on past choices. The variable $x$ represents the agent's control or choice variable (e.g., consumption or investment) in the current period, while $m'$, $s'$, and $x'$ are their corresponding next-period values. A standard objective function would minimize the expected squared residuals over the state space $(m,s)$. The decision rule is approximated by a function, typically a neural network, which is parameterized by a vector of coefficients $\theta$ (i.e., the network's weights and biases). The objective is to find the optimal $\theta$ that minimizes:
+$$
+\Xi(\theta) = E\left\{ \left( E[f(\cdot; \theta)|\epsilon] \right)^2 |(m,s)\right\}
+$$
+This nested expectation is computationally intractable due to the non-linearity of the squared operator. We address this by employing a technique that uses two independent random draws, $\epsilon_1$ and $\epsilon_2$, from the shock distribution. This method relies on the property that the product of expectations of a function of independent variables is equivalent to the expectation of the product of the functions:
+$$
+E_{\epsilon_1}[f(\cdot)|_{\epsilon=\epsilon_1}] E_{\epsilon_2}[f(\cdot)|_{\epsilon=\epsilon_2}] = E_{(\epsilon_1, \epsilon_2)}[f(\cdot)|_{\epsilon=\epsilon_1} \cdot f(\cdot)|_{\epsilon=\epsilon_2}]
+$$
+Applying this, the objective function is reformulated as a single expectation over a composite random variable $\omega \equiv (m, s, \epsilon_1, \epsilon_2)$, which bundles all sources of randomness. The nested structure is resolved as follows:
+$$
+\Xi(\theta) = E_{(m,s)}\left\{ E_{(\epsilon_1, \epsilon_2)}\left[ f(\cdot)|_{\epsilon=\epsilon_1} \cdot f(\cdot)|_{\epsilon=\epsilon_2} \right] \right\}
+$$
+This allows us to combine the expectation operators, yielding a final, computationally efficient "All-in-one" (AiO) objective function:
+$$
+\Xi(\theta) = E_{(m,s,\epsilon_1,\epsilon_2)}\left\{ f(m,s,x,m',s',x')|_{\epsilon=\epsilon_1} \cdot f(m,s,x,m',s',x')|_{\epsilon=\epsilon_2} \right\}
+$$
+This same principle extends directly to solving the Bellman equation. A generic Bellman equation defines the value function $V(m,s)$ recursively:
+$$
+V(m,s) = \max_{x} \{ r(m,s,x) + \beta E_{\epsilon}[V(m',s')] \}
+$$
+where $r(m,s,x)$ is the current-period reward function and $\beta$ is the discount factor. An objective function based on minimizing the squared Bellman residuals faces the same intractability issue:
+$$
+\Xi(\theta) = E_{(m,s)}\left[ \left( V(m,s;\theta) - \max_{x} \{ r(m,s,x) + \beta E_{\epsilon}[V(m',s';\theta)] \} \right)^2 \right]
+$$
+Letting $BR(m,s,\epsilon;\theta)$ denote the Bellman residual for a given shock $\epsilon$, the AiO operator again uses two independent shocks, $\epsilon_1$ and $\epsilon_2$, to transform the objective. This yields a tractable loss function amenable to stochastic optimization:
+$$
+\Xi(\theta) = E_{(m,s,\epsilon_1,\epsilon_2)}\left\{ BR(m,s,\epsilon_1;\theta) \cdot BR(m,s,\epsilon_2;\theta) \right\}
+$$
+In our model, this consistent application of the AiO operator is the key technical step that renders the high-dimensional, stochastic problem computationally feasible. For our Bond Pricing Module, the loss function is based on the Euler residual , while for the Equity Pricing and Policy Function Module, the losses are constructed from the corresponding Bellman equations and first-order conditions.
+
+% For our Bond Pricing Module, the objective is to find the bond price function $Q(b,z,\eta,S)$ that minimizes the residuals of its defining Euler equation. The standard objective would involve minimizing the squared expectation of the residual function $f_Q$, leading to a nested conditional expectation of the form $\mathbb{E}[\mathbb{E}[\cdot|(z',\eta')]|S']^2$. Following the AiO methodology, we circumvent this challenge. In our model, the abstract state variables $(m, s)$ correspond to the aggregate macro state $S$ and the firm-specific states $(b, z, \eta)$, while the shock vector $\epsilon$ corresponds to the next-period idiosyncratic shocks $(z', \eta')$. The AiO operator linearizes the squared expectation by using two independent shock realizations, $(z', \eta')$ and $(z'', \eta'')$:
+% \begin{equation}
+% \mathcal{L}_{Q}^{(0)}=\mathbb{E}[f_{Q}(b,z,\eta,S,z^{\prime},\eta^{\prime},S^{\prime};\theta^{Q})\cdot f_{Q}(b,z,\eta,S,z^{\prime\prime},\eta^{\prime\prime},S^{\prime\prime};\theta^{Q})]
+% \end{equation}
+% This is a direct application of the AiO principle, creating a single expectation over the joint distribution of current states and two independent future shock paths.
+
+% This same principle extends directly to solving the Bellman equations that form the core of our Equity Pricing and Policy Function Module. The module's objective is to jointly solve for the firm's equity value under both non-investment ($P^0$) and investment ($P^I$) scenarios, along with the optimal debt policy. The Bellman equation for a non-investing firm, for instance, defines the value recursively as:
+% $$
+% P^{0}(s,S) = \max_{b^{\prime}} \{ CF^{0}(s,S;b^{\prime}) + \mathbb{E}[M(S,S') P(s',S')] \}
+% $$
+% where $CF^0$ is the current cash flow and the expectation is over the next-period continuation value. Minimizing the squared residuals of this equation and its investment-case counterpart, $P^I$, requires applying the AiO operator.
+
+% The loss component for the non-investment value function, $\mathcal{L}_{P}^{(0)}$, directly implements this technique by constructing an unbiased estimator of the squared Bellman residual using two independent shock batches, denoted by single-primed ($s', S'$) and double-primed ($s'', S''$) variables:
+% $$
+% \mathcal{L}_{P}^{(0)}=\mathbb{E}[(P^{0} - CF^{0} - M'P') \cdot (P^{0} - CF^{0} - M''P'')]
+% $$
+% A similar formulation, $\mathcal{L}_{P}^{(I)}$, is used for the investment case. The AiO operator is again applied to formulate the corresponding loss components, $\mathcal{L}_{FOC}^{(0)}$ and $\mathcal{L}_{FOC}^{(I)}$. 
+% The total objective function for the equity module is the sum of these components, ensuring that both the value functions and policy rules satisfy their respective optimality conditions. This systematic application of the AiO operator across all relevant Bellman equations and FOCs is the key technical step that renders our high-dimensional, stochastic problem computationally feasible.
+
+
+\noindent \textbf{Bond Pricing Module:}
+
+To estimate the bond price function $Q(b, z, \eta, S)$, we adopt the \textbf{Euler Residual Minimization} method, along with boundary penalty terms. The corresponding loss function is defined as:
+\begin{align}
+f_Q(b, z, \eta, S, z', \eta', S'; \theta^Q) 
+\equiv\ & M(S, S') \cdot \Big[ 
+\big( b + Q\big(b \tfrac{k}{k'}, z', \eta', S'; \theta^Q\big) \tfrac{k'}{k} \big) \cdot \mathbb{I}\{ z' > \bar{z}(b, \eta', S') \} \notag \\
+& \quad + \phi(1 - \delta + \exp(x' + z')) \tfrac{k'}{k} \cdot \mathbb{I}\{ z' \leq \bar{z}(b, \eta', S') \} \Big] \notag \\
+& \quad - Q(b, z, \eta, S; \theta^Q)
+\end{align}
+
+
+
+\begin{align}
+\mathcal{L}_{Q}^{(0)} &= \mathbb{E}\Big[
+f_Q(b, z, \eta, S, z', \eta', S'; \theta^Q) \cdot
+f_Q(b, z, \eta, S, z'', \eta'', S''; \theta^Q)
+\Big] \label{LQ}
+\end{align}
+
+This formulation reconstructs the corporate bond pricing equation (Equation \eqref{Bondprice}) by leveraging the \textbf{AiO operator}. The key innovation lies in replacing the computationally prohibitive nested expectations,
+\begin{equation}
+\mathbb{E}_{S'} \Big[ \mathbb{E}_{(z',\eta') \mid S'} \big[ \cdots \big] \Big]
+\end{equation}
+
+with a single unified expectation over the joint distribution \( p(S, S', z', \eta') \). This transformation achieves two critical advantages: it reduces dimensional complexity by decoupling the random variables via independent shock pairs \((z', \eta')\) and \((z'', \eta'')\), and it improves optimization efficiency by allowing stochastic gradient updates using only two independent shock realizations per iteration, thereby reducing computational complexity from \(\mathcal{O}(n_{\text{shocks}})\) to \(\mathcal{O}(1)\).
+
+The resulting residual function \( f_Q \) measures deviations from the bond pricing Euler equation implied by firm-level optimization. By minimizing the loss function \( \mathcal{L}_{Q}^{(0)} \), the learned bond price function \( Q(\cdot) \) satisfies three core criteria: micro-consistency with respect to firms' endogenous default and repayment rules, macro-consistency with general equilibrium state transitions, and dynamic rationality through intertemporal coherence under state-contingent stochastic discounting \( M(S, S') \).
+
+In addition to the primary residual loss \( \mathcal{L}_{Q}^{(0)} \), we incorporate three auxiliary constraints to improve the estimation accuracy of the bond price function \( Q \). The first constraint is formulated as:
+\begin{align}
+\mathcal{L}_{Q}^{(1)} &= \mathbb{E}\left[
+\left( \psi_{\text{FB}}\left(
+Q(b, z, S) - \phi(1 - \delta + e^{x + z}),\ P(b, z, S)
+\right) \right)^2
+\right] 
+\end{align}
+
+Where, $ \quad 
+\psi_{\text{FB}}(a, b) = a + b - \sqrt{a^2 + b^2}$
+
+This constraint enforces that when the firm bankrupts (\(P = 0\)), the bond price \( Q \) should equal the recovery value. 
+
+\begin{align}
+\mathcal{L}_{Q}^{(b=0)} &= \mathbb{E} \left[
+\left( Q(b, z, S) \cdot \mathbb{I}\{b \leq 0\} \right)^2
+\right] \\[0.5em]
+\mathcal{L}_{Q}^{(b=1)} &= \mathbb{E} \left[
+\left( Q(b, z, S) - \phi(1 - \delta + e^{x + z}) \right) \cdot \mathbb{I}\{b \geq 1\}
+\right]^2
+\end{align}
+
+Additionally, we impose boundary conditions to reflect economic intuition: when \( b = 0 \) (i.e., zero leverage), the firm issues no debt, so the bond price should be zero: \( Q(0, z, S) = 0 \); conversely, when \( b = 1 \) (i.e., full leverage), the firm is entirely debt-financed and is expected to default, which again implies \( Q(1, z, S) = \phi(1 - \delta + e^{x + z}) \). These conditions ensure the model captures the extreme cases of corporate financing behavior and helps stabilize the learning of \( Q \) near boundary regions.
+
+Therefore, the complete loss function for the bond pricing component \( Q \) is defined as follows:
+\begin{align}
+\Xi^Q(\Theta) = \mathcal{L}_{Q}^{(0)} + \mathcal{L}_{Q}^{(1)} + \mathcal{L}_{Q}^{(b = 0)} + \mathcal{L}_{Q}^{(b = 1)} 
+\end{align}
+
+\noindent \textbf{Equity Pricing Module and Policy Function Module:}
+
+We define firm-level equity valuation under two investment regimes through a pair of cash flow mappings:
+\begin{align}
+{ CF}^0(b,z,\eta,S;b') &= (1+\chi_e\kappa_e)[\pi(s,S)+\eta[(1-\kappa_b)Q(b',z,S)-Q(b,z,S)]] \\
+{CF}^I(b,z,\eta,i,S;b') &= (1+\chi_e\kappa_e)[\pi(s,S)-i+\eta[(1-\kappa_b)gQ(b',z,S)-Q(b,z,S)]] \label{CF_P}
+\end{align}
+where \( Q(\cdot) \) denotes the bond price, \( \pi(s, S) \) the operating profit, \( \eta \) the refinancing shock, \( \kappa_b \) and \( \kappa_e \) the bond and equity issuance costs, respectively, \( \gamma_e \) an indicator function that equals one when the firm raises new equity, and \( g \) the size of growth options.
+
+To estimate the equity value functions, we minimize two Euler-residual-based loss components. The first, $\mathcal{L}_P^{(0)}$, decomposes the value of a continuation strategy without new investment, capturing three structural terms: current-period cash flow $CF^0$, intertemporal discounted equity value $M(S, S') \cdot P(\cdot)$, and a survival screening operator $\mathbb{I}\{ z’ \geq \bar{z} \}$. These elements are compressed into a single unified expectation using the AiO operator. The second, $\mathcal{L}_P^{(I)}$, extends this framework by incorporating an investment scaling factor g, explicitly modeling how investment decisions amplify the cost of debt rollover. To ensure unbiased estimation, the formulation employs two independently drawn shock batches over $(S', S'')$.
+
+
+\begin{align}
+\mathcal{L}_{P}^{(0)} =\ 
+& \mathbb{E} \bigg[ 
+\left( P^0(s, S; \theta^0) 
+- CF^0(s, S; b') 
+- M(S, S') \cdot P(s', S'; \theta^p) \cdot \mathbb{I}\{ z' \geq \bar{z}(s', S') \} 
+\right) \notag \\
+& \quad \cdot 
+\left( P^0(s, S; \theta^0) 
+- CF^0(s, S; b') 
+- M(S, S'') \cdot P(s'', S''; \theta^p) \cdot \mathbb{I}\{ z'' \geq \bar{z}(s'', S'') \} 
+\right) 
+\bigg] \label{Xi0} \\[10pt]
+\mathcal{L}_{P}^{(I)} =\ 
+& \mathbb{E} \bigg[ 
+\left( P^I(s, i, S; \theta^i) 
+- CF^I(s, i, S; b') 
+- g \cdot M(S, S') \cdot P(s', S'; \theta^p) \cdot \mathbb{I}\{ z' \geq \bar{z}(s', S') \} 
+\right) \notag \\
+& \quad \cdot 
+\left( P^I(s, i, S; \theta^i) 
+- CF^I(s, i, S; b') 
+- g \cdot M(S, S'') \cdot P(s'', S''; \theta^p) \cdot \mathbb{I}\{ z'' \geq \bar{z}(s'', S'') \} 
+\right) 
+\bigg] \label{XiI}
+\end{align}
+
+The firm’s optimal debt policy satisfies the following system of differential equations, namely, FOC condition.
+\begin{align}
+\frac{\partial CF^0(s, S; b')}{\partial b'} 
++ \eta \cdot \mathbb{E} \left[ 
+    M(S, S') \cdot \frac{\partial P(s', S')}{\partial b'} 
+    \cdot \mathbb{I}\{ z' \geq \bar{z}(s', S') \} 
+    \,\middle|\, s, S 
+\right] 
+&= 0 \label{foc0} \\[6pt]
+\frac{\partial CF^I(s, i, S; b')}{\partial b'} 
++ \eta \cdot \mathbb{E} \left[ 
+    M(S, S') \cdot \frac{\partial P(s', S')}{\partial b'} 
+    \cdot \mathbb{I}\{ z' \geq \bar{z}(s', S') \} 
+    \,\middle|\, s, S 
+\right] 
+&= 0 \label{foci}
+\end{align}
+
+\begin{align}
+\mathcal{L}_{FOC}^{(0)}  =\ 
+& \mathbb{E} \Bigg[
+\left( 
+\left. \frac{\partial CF^0(s, S; b')}{\partial b'} \right|_{b' = \psi_b(s, S)} 
++ \eta \cdot M(S, S') \cdot 
+\left. \frac{\partial P(s', S')}{\partial b'} \right|_{b' = \psi_b(s, S)} 
+\cdot \mathbb{I}\{ z' > \bar{z}(s', S') \}
+\right) \notag \\
+& \cdot 
+\left( 
+\left. \frac{\partial CF^0(s, S; b')}{\partial b'} \right|_{b' = \psi_b(s, S)} 
++ \eta \cdot M(S, S'') \cdot 
+\left. \frac{\partial P(s'', S'')}{\partial b'} \right|_{b' = \psi_b(s, S)} 
+\cdot \mathbb{I}\{ z'' > \bar{z}(s'', S'') \}
+\right)
+\Bigg] \label{Xi10} 
+\end{align}
+
+\begin{align}
+\mathcal{L}_{FOC}^{(I)}  =\ 
+& \mathbb{E} \Bigg[
+\left( 
+\left. \frac{\partial CF^I(s, S; b')}{\partial b'} \right|_{b' = \psi_b(s, S)} 
++ g \cdot \eta \cdot M(S, S') \cdot 
+\left. \frac{\partial P(s', S')}{\partial b'} \right|_{b' = \psi_b(s, S)} 
+\cdot \mathbb{I}\{ z' > \bar{z}(s', S') \}
+\right) \notag \\
+&  \cdot 
+\left( 
+\left. \frac{\partial CF^I(s, S; b')}{\partial b'} \right|_{b' = \psi_b(s, S)} 
++ g \cdot \eta \cdot M(S, S'') \cdot 
+\left. \frac{\partial P(s'', S'')}{\partial b'} \right|_{b' = \psi_b(s, S)} 
+\cdot \mathbb{I}\{ z'' > \bar{z}(s'', S'') \}
+\right)
+\Bigg] \label{Xi1I}
+\end{align}
+
+Therefore, the overall objective function related to equity is:
+\begin{equation}
+\Xi^P(\Theta) = \mathcal{L}_{P}^{(0)} + \mathcal{L}_{P}^{(I)} + \mathcal{L}_{FOC}^{(0)} + \mathcal{L}_{FOC}^{(I)} 
+\end{equation}
+
+\noindent \textbf{Loss Function for the Prediction Module:}
+
+To enforce rational expectations and compute $(\hat{c}_t, \ln K_t)$, we construct the following prediction error terms:
+
+% \begin{equation}
+% \Xi^{FC_1} = \frac{1}{TP} \sum_p \sum_t \left[(\hat{c}_{p, t}^{cal} - c_{p, t}^{\text{f}})^2 + (\ln K_{p, t}^{cal}  - \ln K_{p, t}^{\text{f}})^2\right]
+% \end{equation}
+
+% \begin{equation}
+% \Xi^{FC_2} = \frac{1}{TP} \sum_p \sum_t \left[(\hat{c}_{p, t} - c_{p, t}^{\text{cal}})^2 + (\ln K_{p, t} - \ln K_{p, t}^{\text{cal}})^2\right]
+% \end{equation}
+
+% --- Split losses by target (c and ln K) ---
+
+% FC_1 losses
+\begin{equation}
+\Xi^{FC_1}_{c}
+= \frac{1}{TP} \sum_{p}\sum_{t}\!\left(\hat{c}^{\text{cal}}_{p,t} - c^{\text{f}}_{p,t}\right)^{2},
+\qquad
+\Xi^{FC_1}_{k}
+= \frac{1}{TP} \sum_{p}\sum_{t}\!\left(\ln K^{\text{cal}}_{p,t} - \ln K^{\text{f}}_{p,t}\right)^{2}.
+\end{equation}
+
+% FC_2 losses
+\begin{equation}
+\Xi^{FC_2}_{c}
+= \frac{1}{TP} \sum_{p}\sum_{t}\!\left(\hat{c}_{p,t} - c^{\text{cal}}_{p,t}\right)^{2},
+\qquad
+\Xi^{FC_2}_{k}
+= \frac{1}{TP} \sum_{p}\sum_{t}\!\left(\ln K_{p,t} - \ln K^{\text{cal}}_{p,t}\right)^{2}.
+\end{equation}
+
+where $\hat{c}_{p, t}, \ln K_{p, t}$ denote the macro features computed from the equilibrium equation for the $p$-th simulated path.
+
+\noindent \textbf{Loss Function for the SDF Module:}
+
+We jointly train $\mathrm{FC}_{1}$ and the value network $\hat w(S)$ by minimizing
+\begin{align}
+\mathcal{L}_{\mathrm{SDF}\&\mathrm{FC}_1}
+\;=\;
+\lambda_{1}\,\mathcal{L}_{\mathrm{SDF}}
+\;+\;
+\lambda_{2}\,\mathcal{L}_{\mathrm{mom}\text{-}1}
+\;+\;
+\lambda_{3}\,\mathcal{L}_{\mathrm{mom}\text{-}2} + \mathbb{I}_{episode \geq 1}\,\lambda_{4}\,\Xi^{FC_1},
+\qquad
+\sum_{i=1}^{4}\lambda_i=1,
+\end{align}
+where the weights $\{\lambda_i\}_{i=1}^{4}$ are adapted by GradNorm and renormalized to sum to one. The three components are:
+
+\begin{itemize}
+\item \textit{SDF consistency (AiO):}
+\begin{align}
+\mathcal L_{\mathrm{SDF}}
+\;=\;
+\mathbb{E}_{(S,S',S'')}
+\!\left[
+  f_{w}(S,S';\theta^{w})\;
+  f_{w}(S,S'';\theta^{w})
+\right],
+\end{align}
+with the residual kernel
+\begin{align}\label{eq:f_kernel_clean}
+f_{w}(S,S';\theta^{w})
+&=
+\beta^{\kappa}
+\exp\!\bigl[(1-\gamma)\bigl(\ln K_{t+1}^{f}-\ln K_t\bigr)\bigr]\,
+\exp\!\bigl[-\tfrac{\kappa}{\sigma}\bigl(\hat c_{t+1}^{f}-\hat c_t\bigr)\bigr]\,
+\Bigl\{
+  \hat w(S')^{\kappa}
+  -\bigl(\hat w(S)-e^{\hat c_t}\bigr)^{\kappa}
+\Bigr\},
+\end{align}
+where $\theta^{w}$ are the parameters of $\hat w$.
+
+\item \textit{Mean constraint for $\ln M$:}
+Let $\mu_{\ln M}:=\ln \mathbb{E}[M]$ denote the log model-implied mean of the discount factor (computed from the current networks). Given bounds
+$\underline{\mu}_{\ln M}\le \mu_{\ln M}\le \overline{\mu}_{\ln M}$,
+define the smooth-step function
+$\operatorname{step}_{\delta}(z)=\bigl(1+e^{-z/\delta}\bigr)^{-1}$, $\delta>0$, and set
+\begin{align}
+\mathcal{L}_{\mathrm{mom}\text{-}1}
+&=
+\operatorname{step}_{\delta}\!\bigl(\underline{\mu}_{\ln M}-\mu_{\ln M}\bigr)\,
+\bigl(\underline{\mu}_{\ln M}-\mu_{\ln M}\bigr)^{2}
+\;+\;
+\operatorname{step}_{\delta}\!\bigl(\mu_{\ln M}-\overline{\mu}_{\ln M}\bigr)\,
+\bigl(\mu_{\ln M}-\overline{\mu}_{\ln M}\bigr)^{2}.
+\end{align}
+
+\item \textit{Variance constraint for $\ln M$:}
+Let
+\begin{align}
+\sigma_{\ln M}^{2}
+\;:=\;
+\ln \bigl[ \mathbb{E}\!\bigl[(M)^{2}\bigr]- \mathbb{E}\!\bigl[(M)\bigr]^{2} \bigr]
+\;\le\;
+\overline{\sigma}^{2}_{\ln M},
+\end{align}
+with prescribed upper bound $\overline{\sigma}^{2}_{\ln M}$. The penalty is
+\begin{align}
+\mathcal{L}_{\mathrm{mom}\text{-}2}
+&=
+\operatorname{step}_{\delta}\!\bigl(\sigma_{\ln M}^{2}-\overline{\sigma}^{2}_{\ln M}\bigr)\,
+\bigl(\sigma_{\ln M}^{2}-\overline{\sigma}^{2}_{\ln M}\bigr)^{2}.
+\end{align}
+\end{itemize}
+
+\vspace{0.3cm}
+\noindent \textbf{Loss Function for $\bar{z}^{value}$ and $\bar{i}^{value}$:}
+
+Based on the pre-trained networks $P^0$, $P^I$, and $\hat{P}$, the loss function is constructed using the following equivalent formulations:
+
+
+\begin{align}
+\mathcal{L}_{\bar{z}} &= \mathbb{E} \left[
+- d \cdot \log \sigma\left( \bar{z}_{\theta}(b, \eta, S) - z \right)
+- (1 - d) \cdot \log \left(1 - \sigma\left( \bar{z}_{\theta}(b, \eta, S) - z \right)\right)
+\right] \\
+\mathcal{L}_{\bar{i}} &= \mathbb{E} \left[
+- y \cdot \log \sigma\left( i - \bar{i}_{\theta}(b, z, \eta, S) \right)
+- (1 - y) \cdot \log \left(1 - \sigma\left( i - \bar{i}_{\theta}(b, z, \eta, S) \right)\right)
+\right]
+\end{align}
+
+
+\begin{itemize}
+  \item $\bar{z}_{\theta}(b, z, \eta, S)$: Output of the bankruptcy threshold network;
+  \item $\bar{i}_{\theta}(b, z, \eta, S)$: Output of the investment threshold network;
+  \item $z$ denotes the firm-specific productivity, and $i$ is the actual investment value;
+  \item $d \in \{0,1\}$ is the bankruptcy label (determined by $\hat{P} \leq 0$), and $y \in \{0,1\}$ is the investment label (determined by $P^I > P^0$);
+  \item $\sigma(x) = \frac{1}{1 + e^{-x}}$ is the Sigmoid function.
+\end{itemize}
+
+The goal of minimizing these two loss functions is to predict the threshold values under the current state such that $\hat{P} = 0$ and $P^I = P^0$. These thresholds provide a clear decision boundary for each firm's investment and exit choices in every period.
+
+\subsection{Training Process}
+
+% \begin{figure}
+% \centering
+% \includegraphics[width=0.75\textwidth]{image/训练流程.png}
+% \caption{Training Flow Diagram}
+% \label{fig:trainingprocess}
+% \end{figure}
+
+\paragraph{\textbf{Data Initialization:}}
+
+\begin{itemize}
+  \item Introduce structured pricing functions with economic meaning during simulation to guide initial estimates of bond price $Q$ and stock price $P$.
+  
+  \item \textbf{Bond pricing function:}
+  \[
+  Q(b, z, x) = \min\left\{1, A \cdot \exp\left(-\frac{(b - b^\ast)^2}{2\sigma^2}\right) \cdot \left(1 + \alpha_z z + \alpha_x x\right)\right\}
+  \]
+  where $b^\ast = 0.05$ is the optimal leverage, $\sigma$ controls curvature, and $\alpha_z$, $\alpha_x$ reflect the effects of idiosyncratic and systematic risks.
+
+  \item \textbf{Stock pricing function:}
+  \begin{itemize}
+    \item Stock value without investment:
+    \[
+    P^0(b, z, x) = 5(1 - b)^2 + 0.6z + 0.5x - \text{penalty}(b),
+    \]
+    where
+    \[
+    \text{penalty}(b) =
+    \begin{cases}
+      0, & \text{if } b \leq b^\ast, \\
+      5(b - b^\ast)^3, & \text{if } b > b^\ast,
+    \end{cases}
+    \quad b^\ast = 0.2.
+    \]
+
+    \item Stock value with investment:
+    \[
+    P^I(b, z, x, i) = P^0(b, z, x) + 0.2 \cdot i \cdot (1 - 2b)
+    \]
+
+    \item Final stock price (with $i_k = \frac{k}{200} \cdot i_{\text{threshold}}$, $k=1,\dots,N$):
+    \[
+    P(b, z, x) = \frac{1}{N} \sum_{k=1}^{N} \max\left\{P^0(b, z, x), P^I(b, z, x, i_k)\right\}
+    \]
+    
+    \item Final enforced non-negativity:
+    \[
+    P(b, z, x) \leftarrow \max\{P(b, z, x), 0\}
+    \]
+  \end{itemize}
+\end{itemize}
+
+\paragraph{\textbf{Network Pretraining:}}
+
+\begin{itemize}
+  \item Pretrain the $P^0$, $P^I$, and $Q$ networks to provide stable and reasonable initial values.
+\end{itemize}
+
+\paragraph{\textbf{Simulation Initialization:}}
+
+\begin{itemize}
+  \item Set number of firms $N_0$ and simulation paths $P$ and a total of \texttt{b\_num} different choices of the distribution for $b$, and a total of $P$ simulation paths, where $P$ should be greater than \texttt{b\_num};
+  \item For each path, sample joint $(b, z) \sim P^{ \in \texttt{b\_num}}_{b,z}$ for $t=0$, and initialize $\eta, i$ to form $State_{\text{firm}}$;
+  \item Sample macro state $x_{t-1}$ from steady state and recursively compute $x_t$, $x_{t+1}$.
+\end{itemize}
+
+\paragraph{\textbf{Warmup Training:}}
+\begin{itemize}
+  \item During the warmup phase, as there are no simulation-derived values of \(\hat{c}\) and \(\ln K\) available, the initial parameters of \(\mathrm{FC}_1\) and the $SDF$ network are estimated by leveraging the soft constraints on SDF—specifically, the first-moment and second-moment constraints of the SDF. The optimization objective for this parameter initialization process is formulated as follows:
+\[
+    \mathcal{L}_{\text{SDF}} + \mathcal{L}_{\text{mom-1}} + \mathcal{L}_{\text{mom-2}} 
+    \]
+\end{itemize}
+
+\paragraph{\textbf{Main Training Loop:}}
+
+\begin{itemize}
+  \item Within each episode, alternate training for 30 epochs:
+    \begin{itemize}
+      \item Alternate training of Policy and Value networks;
+      \item Policy network outputs $(b', \bar{z}, \bar{i})$, Value network outputs $(Q, P, P^0, P^I)$;
+      \item Optimize joint loss:
+      \[
+      \lambda_{\text{Policy}} \cdot \mathcal{L}_{\text{policy}} + \lambda_{\text{Value}} \cdot \mathcal{L}_{\text{value}}
+      \]
+      where $\lambda_{\cdot}$ are dynamically adjusted by \texttt{GradNorm}.
+    \end{itemize}
+  \item Jointly train the \(\mathrm{FC}_1\) and SDF networks with the following optimization objectives\label{sec:training}:
+  \begin{itemize}
+    \item \textit{Episode 1 (joint SDF \& \(\mathrm{FC}_1\)).} Minimize
+    \[
+      \mathcal{L}^{(1)}_{\text{SDF\&FC}_1}
+      \;=\;
+      \lambda^{\text{SDF}}_{1}\,\mathcal{L}_{\text{SDF}}
+      + \lambda^{\text{SDF}}_{2}\,\mathcal{L}_{\text{mom1}}
+      + \lambda^{\text{SDF}}_{3}\,\mathcal{L}_{\text{mom2}}.
+    \]
+    \begin{itemize}
+      \item \emph{SDF consistency:}
+      \(
+        \mathcal L_{\text{SDF}}
+        = \mathbb E_{(S,S',S'')}
+        [\,f_{w}(S,S';\theta^{w})\,f_{w}(S,S'';\theta^{w})\,]
+      \),
+      where
+      \begin{align}\label{eq:f_kernel}
+      f_{w}(S,S';\theta^{w})
+      &= \beta^{\kappa}
+         \exp\!\Bigl[(1-\gamma)\bigl(\ln K_{t+1}^{f}-\ln K_t\bigr)\Bigr]\,
+         \exp\!\Bigl[-\tfrac{\kappa}{\sigma}\bigl(\hat c_{t+1}^{f}-\hat c_t\bigr)\Bigr]\nonumber\\
+      &\quad\times
+         \Bigl[
+           \hat w(S')^{\kappa}
+           -\bigl(\hat w(S)-e^{\hat c_t}\bigr)^{\kappa}
+         \Bigr],
+      \end{align}
+      with parameters \(\theta^{w}\).
+
+      \item \emph{Mean constraint for \(\ln M\):} Let
+      \(
+        \underline{\mu}_{\ln M} \le
+        \mu_{\ln M} := \mathbb{E}[\ln M]
+        \le \overline{\mu}_{\ln M}
+      \).
+      Using the smooth step
+      \(
+        \operatorname{step}_{\delta}(z)=1/(1+e^{-z/\delta}),\;\delta>0,
+      \)
+      \[
+        \mathcal{L}_{\text{mom1}}
+        =
+        \operatorname{step}_{\delta}\!\bigl(\underline{\mu}_{\ln M}-\mu_{\ln M}\bigr)\,
+        \bigl(\underline{\mu}_{\ln M}-\mu_{\ln M}\bigr)^{2}
+        +
+        \operatorname{step}_{\delta}\!\bigl(\mu_{\ln M}-\overline{\mu}_{\ln M}\bigr)\,
+        \bigl(\mu_{\ln M}-\overline{\mu}_{\ln M}\bigr)^{2}.
+      \]
+
+      \item \emph{Variance constraint for \(\ln M\):} Define
+      \[
+        \sigma_{\ln M}^{2}
+        := \mathbb{E}\bigl[(\ln M)^{2}\bigr] - \mu_{\ln M}^{2}
+        \;\le\; \overline{\sigma}^{2}_{\ln M},
+      \]
+      with penalty
+      \[
+        \mathcal{L}_{\text{mom2}}
+        =
+        \operatorname{step}_{\delta}\!\bigl(\sigma_{\ln M}^{2}-\overline{\sigma}^{2}_{\ln M}\bigr)\,
+        \bigl(\sigma_{\ln M}^{2}-\overline{\sigma}^{2}_{\ln M}\bigr)^{2},
+      \]
+      where \(\operatorname{step}_{\delta}(\cdot)\) denotes the smooth-step with bandwidth \(\delta\).
+    \end{itemize}
+
+    \item \textit{Episode 2 and beyond.} Additionally regularize the forecaster by
+    \[
+      \mathcal L_{\text{FC}_1}
+      \;=\;
+      \frac{1}{N}\sum_{i=1}^{N}\!\left(\hat c_{t+1}^{(i)}-\hat c_{t+1}^{f(i)}\right)^{2},
+    \]
+    and optimize the global objective
+    \[
+      \mathcal{L}^{(e\ge 2)}_{\text{SDF\&FC}_1}
+      \;=\;
+      \lambda^{\text{SDF}}_{1}\,\mathcal{L}_{\text{SDF}}
+      + \lambda^{\text{SDF}}_{2}\,\mathcal{L}_{\text{mom1}}
+      + \lambda^{\text{SDF}}_{3}\,\mathcal{L}_{\text{mom2}}
+      + \lambda^{\text{SDF}}_{4}\,\mathcal{L}_{\text{FC}_1},
+      \qquad
+      \sum_{i=1}^{4}\lambda^{\text{SDF}}_{i}=1.
+    \]
+
+    \item \textit{Loss-weight adaptation.} We update \(\lambda_{1:4}\) by GradNorm and renormalize them to sum to one, aligning macro-level pricing consistency with micro-level state prediction accuracy.
+  \end{itemize}
+
+  \noindent This unified training scheme yields a coherent and data-efficient SDF estimate.
+
+
+
+\end{itemize}
+
+\paragraph{\textbf{Training the \boldmath$FC_2$ Network:}}
+
+\begin{itemize}
+  \item Simulate with trained policy using diverse $b$ distributions and optimize:
+  \[
+    \Xi^{FC_2}_{c}
+  = \frac{1}{TP} \sum_{p}\sum_{t}\!\left(\hat{c}_{p,t} - c^{\text{cal}}_{p,t}\right)^{2},
+  \qquad
+  \Xi^{FC_2}_{k}
+  = \frac{1}{TP} \sum_{p}\sum_{t}\!\left(\ln K_{p,t} - \ln K^{\text{cal}}_{p,t}\right)^{2}.
+  \]
+
+\end{itemize}
+
+\paragraph{\textbf{Convergence Check:}}
+\begin{itemize}
+  \item \textbf{Policy Convergence:}
+  \[
+  R^2\!\left(\{\hat{c}_{t,p}^{f}\}, \{\hat{c}_{t,p}^{cal}\}\right) > \epsilon_{R^2}, 
+  \quad
+  R^2\!\left(\{\ln K_{t,p}^{f}\}, \{\ln K_{t,p}^{cal}\}\right) > \epsilon_{R^2}
+  \]
+
+  where the coefficient of determination \(R^2\) is defined as
+  \[
+  R^2(y, \hat{y}) \;=\; 
+  1 - \frac{\sum_{t,p} \left( y_{t,p} - \hat{y}_{t,p} \right)^2}
+           {\sum_{t,p} \left( y_{t,p} - \bar{y} \right)^2},
+  \quad
+  \bar{y} = \frac{1}{TP} \sum_{t=1}^{T}\sum_{p=1}^{P} y_{t,p}.
+  \]
+
+  \item \textbf{Termination:}  
+  If the above criteria are satisfied (i.e., both \(R^2\) values exceed the threshold),  
+  declare convergence and stop training.
+\end{itemize}
+
+
+\paragraph{\textbf{Re-train:}}
+
+\begin{itemize}
+  \item If convergence not met, use $\hat{c}_{t,p}^{cal}$ and $\ln K_{t,p}^{cal}$ from $FC_2$ to retrain $FC_1$, and repeat training loop.
+\end{itemize}
+
+
+\begin{algorithm}[H]
+\caption{Overall Training Procedure (ordered: Init $\rightarrow$ Warmup $\rightarrow$ PV $\rightarrow$ FC$_2$ $\rightarrow$ Converge? $\rightarrow$ FC$_1$+SDF)}
+\begin{algorithmic}[1]
+\State \textbf{Initialize:}
+\State \quad Pretrain pricing networks $P^0, P^I, Q$; initialize $\text{FC}_1$, $\text{FC}_2$, SDF, Policy, Value;
+\State \quad Set episode counter $e \gets 0$, \texttt{converged} $\gets$ \texttt{False}, and simulation config ($N_0, P$, \texttt{b\_num}).
+
+\vspace{1mm}
+\State \textbf{Warmup (single run before loop):}
+\State \quad Optimize $\mathcal{L}_{\text{SDF}} + \mathcal{L}_{\text{mom-1}} + \mathcal{L}_{\text{mom-2}}$ to stabilize SDF \& FC$_1$.
+
+\vspace{1mm}
+\While{not \texttt{converged} \textbf{and} $e <$ MaxEpisodes}
+  \State $e \gets e + 1$
+
+  \vspace{1mm}
+  \State \textbf{Step 1: Train Policy \& Value (PV)}
+  \State \quad Alternate PV updates for fixed epochs:
+  \State \qquad Policy $\Rightarrow (b', \bar{z}, \bar{i})$;\; Value $\Rightarrow (Q, P, P^0, P^I)$;
+  \State \qquad Minimize $\lambda_{\text{Policy}}\mathcal{L}_{\text{policy}} + \lambda_{\text{Value}}\mathcal{L}_{\text{value}}$; update $\lambda_{\cdot}$ via \texttt{GradNorm}.
+  \State \quad \emph{Within PV:} simulate firm dynamics with current Policy \& FC$_1$ to produce macro outcomes $(\hat{c}, \ln K)$ for FC$_2$.
+
+  \vspace{1mm}
+  \State \textbf{Step 2: Train FC$_2$ (Macro Predictor)}
+  \State \quad Minimize
+  \[
+    \Xi^{\text{FC}_2}_{c} = \frac{1}{TP}\sum_{p,t}\!\big(\hat{c}_{p,t} - c^{cal}_{p,t}\big)^2,
+    \qquad
+    \Xi^{\text{FC}_2}_{k} = \frac{1}{TP}\sum_{p,t}\!\big(\ln K_{p,t} - \ln K^{cal}_{p,t}\big)^2.
+  \]
+
+  \vspace{1mm}
+  \State \textbf{Step 3: Convergence Check (based on $R^2$)}
+  \State \quad Compute:
+  \[
+    R^2\!\big(\{\hat{c}^{f}_{t,p}\}, \{\hat{c}^{cal}_{t,p}\}\big) > \epsilon_{R^2}
+    \quad\text{and}\quad
+    R^2\!\big(\{\ln K^{f}_{t,p}\}, \{\ln K^{cal}_{t,p}\}\big) > \epsilon_{R^2},
+  \]
+  \State \quad where
+  \[
+    R^2(y,\hat{y}) = 1 - \frac{\sum_{t,p}(y_{t,p}-\hat{y}_{t,p})^2}{\sum_{t,p}(y_{t,p}-\bar{y})^2},
+    \qquad
+    \bar{y} = \frac{1}{TP}\sum_{t=1}^{T}\sum_{p=1}^{P} y_{t,p}.
+  \]
+  \If{both inequalities hold}
+    \State \texttt{converged} $\gets$ \texttt{True}; \textbf{break}
+  \EndIf
+
+  \vspace{1mm}
+  \State \textbf{Step 4: Train FC$_1$ \& SDF (if not converged)}
+  \State \quad Use FC$_2$ targets $\{\hat{c}^{cal}, \ln K^{cal}\}$; minimize
+  \[
+    \mathcal{L}_{\text{SDF}} + \mathcal{L}_{\text{mom-1}} + \mathcal{L}_{\text{mom-2}} + \Xi^{\text{FC}_1}
+  \]
+  \State \quad Continue to next episode.
+\EndWhile
+
+\vspace{1mm}
+\State \textbf{Return:} Trained Policy, Value, SDF, FC$_1$, FC$_2$
+\end{algorithmic}
+\end{algorithm}
+
+
+% result 部分， 图， 模拟结果，训练结果等等 和 conclusion部分
+
+
+% \section{Results}
+
+% \begin{figure}[H]
+% \centering
+% \includegraphics[width=0.9\textwidth]{image/model_surface_eta_0.png}
+% \includegraphics[width=0.9\textwidth]{image/model_surface_eta_1.png}
+% \caption{\textbf{Firm Value and Policy Surfaces under Different Refinance Shock ($\eta \in \{0, 1\}$):} Surface and heatmap visualizations of firm-level outcomes under different refinancing shock ($\eta \in \{0, 1\}$). Plots include equity value $P$, bond price $Q$, investment and continuation values $P^I$ and $P^0$, and the corresponding policy functions $bp^0$ and $bp^I$. These graphs illustrate the non-linear relationship between firm leverage $b$, productivity $z$, and financial decision outcomes in the absence of external refinancing.}
+% \label{fig:surface_eta0}
+% \end{figure}
+
+% The trained model outputs display strong alignment with economic theory. As shown in Figure~\ref{fig:surface_eta0}, the equity value $P$, bond value $Q$, and policy function $b'$ vary systematically with firm leverage $b$, productivity $z$, and the financial friction indicator $\eta$. These surface plots offer a visual validation of model fidelity in capturing firm behavior under heterogeneous states.
+
+% The equity value $P(b, z, \eta)$ exhibits a monotonically increasing relationship with productivity $z$ and a declining relationship with leverage $b$. This reflects the intuition that firms with higher productivity enjoy stronger cash flows and survival prospects, thus commanding higher equity value. As leverage $b$ rises, equity value declines due to higher financial risk and increased default probability. Notably, the bankruptcy boundary becomes more tolerant (i.e., allows higher $b$) as $z$ increases—though the effect is nonlinear. This curvature stems from diminishing marginal gains of productivity on survival probability when financial stress (high $b$) dominates firm value.
+
+% The bond value function $Q(b, z, \eta)$ demonstrates an inverted-U relationship with leverage $b$, consistent with the notion of \emph{leverage overhang}. Initially, higher leverage improves bond value through increased interest income, but excessive leverage elevates default risk, reducing expected repayment. This pattern mirrors the trade-off in debt financing: the marginal benefit of debt diminishes while marginal cost rises. Meanwhile, $Q$ increases with productivity $z$, as higher $z$ lowers default risk and raises the present value of future cash flows—thereby boosting bond price.
+
+% \begin{figure}[h]
+% \centering
+% \includegraphics[width=0.9\textwidth]{image/variable_distributions_macro_rational.png}
+% \caption{\textbf{Empirical Distributions of Simulated Macroeconomic Variables.} 
+% This figure presents the empirical distributions of core macro-financial variables within the simulation framework, encompassing four key components: the growth rate of market capital ($\Delta K_F$, denoted as \texttt{deltaKF}), the growth rate of aggregate consumption ($\Delta C_F$, denoted as \texttt{deltacf}), the growth rate of the consumption-to-capital ratio ($\Delta \widehat{CF}$, denoted as \texttt{deltaHatCF}), and stochastic discount factors ($M$). These distributions collectively reflect the dynamic fluctuations and statistical characteristics of market capital accumulation, aggregate consumption expansion, the relative change between consumption and capital, and the pricing kernel for risky assets in the simulated economic environment.}
+% \label{fig:variable_distribution}
+% \end{figure}
+
+% In the training phase of the policy and value networks—specifically at the sampling stage corresponding to the $State_{\text{initialize}}$ component. In Figure~\ref{fig:system} the initial leverage ratio $b$ is sampled from a uniform distribution over $[0,1]$, with increased mass near the boundaries $b = 0$ and $b = 1$ to ensure sufficient learning at the extremes. Firm productivity $z$ is drawn from a standard Gaussian distribution, while the refinancing indicator $\text{ETA}$ is modeled as a rare binary shock, taking the value one only occasionally. The investment rate $i$ is sampled from a uniform distribution with an upper bound of 0.15, which reflects the investment threshold constraint. The variables $\widehat{c}$ and $M_1$ represent aggregate consumption and the SDF, respectively, and are generated endogenously via the trained $FC_1$ network and the SDF estimation module, capturing the macro-level heterogeneity induced by state transitions.
+% \begin{figure}[h]
+% \centering
+% \includegraphics[width=0.9\textwidth]{image/Metrics_Combined.png}
+% \caption{\textbf{Convergence Metrics}}
+% \label{fig:convergencemetrics}
+% \end{figure}
+% The Figure \ref{fig:convergence} tracks the convergence loss between expected and realized macro states over training episodes. Despite some fluctuations, the downward trend in later episodes indicates improved alignment and stabilization of the learned equilibrium.
+
+% \begin{figure}[h]
+% \centering
+% \includegraphics[width=0.9\textwidth]{image/Hatc_LnK_convergence.png}
+% \caption{\textbf{Convergence Metric Across Episodes ($R^2$)}}
+% \label{fig:convergence}
+% \end{figure}
+
+\section{Results}
+% 本节结构：
+% 1) Convergence of training
+% 2) Best vs. Second-best analysis (table + discussion)
+% 3) Policy/Value function surfaces
+% 4) Macro state distributions
+% 5) Loss landscape & error analysis (heatmap + |loss| distribution)
+% 6) Convergence scatter
+% ------------------------------------------------------------
+\subsection{Convergence of Training}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.9\textwidth]{image/Hatc_LnK_convergence.png}
+  \caption{\textbf{Convergence Metric Across Episodes ($R^2$).}
+  Out-of-sample $R^2$ trajectories for the two macro targets: $\widehat{c}$ (\texttt{Hatc}) and $\ln K$ (\texttt{LnK}).}
+  \label{fig:convergence}
+\end{figure}
+
+\noindent
+Figure~\ref{fig:convergence} shows that the $R^2$ for $\ln K$ approaches one almost immediately and remains near one thereafter, while the $R^2$ for $\widehat{c}$ improves in an oscillatory manner due to the alternating updates between (policy, value) and $(\mathrm{FC}_1,\mathrm{SDF})$; transient dips reflect stochastic sampling and shifting policies and diminish as the joint dynamics stabilize.
+% 如需更详细的统计描述，可在此补充数值（例如稳态区间的均值/中位数/MAD等）。
+
+% =========================================================
+\subsection{Best Configuration (Validation Winner)}
+
+% --------- 综合训练指标（Best）---------
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{image/Metrics_Combined_1.png}
+  \caption{\textbf{Convergence Scatter (Best).}
+  Predicted vs. realized macro targets (e.g., $\widehat{c}$ vs. a $\ln K$ proxy); dashed line is 45$^\circ$.}
+  \label{fig:scatter_best}
+\end{figure}
+
+Figure~\ref{fig:scatter_best} indicates tight alignment between predictions and realizations.
+For $\widehat{c}$ (left), $R^2=0.9279$ with SMAPE $\approx 0.064$; dispersion widens modestly in the lower tail (slight underprediction).
+For $\ln K$ (right), the cloud adheres to the 45$^\circ$ line ($R^2\approx 1.0000$, SMAPE $\approx 10^{-4}$), suggesting near-deterministic identification.
+
+
+% --------- Policy & Value 函数（Best）---------
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{image/model_surface_eta_0_1.png}\\[3pt]
+  \includegraphics[width=0.95\textwidth]{image/model_surface_eta_1_1.png}
+  \caption{\textbf{Policy and Value Functions (Best).}
+  Equity value $P$, bond price $Q$, investment/continuation values $P^I,P^0$, and policy surfaces under $\eta\in\{0,1\}$ over leverage $b$ and productivity $z$.}
+  \label{fig:policy_value_best}
+\end{figure}
+
+Figure~\ref{fig:policy_value_best} shows that $P$ and $(P^I,P^0)$ increase in $z$ and decline in $b$, with curvature intensifying near the default boundary.
+Bond prices $Q$ rise with $z$ and exhibit an inverted-U in $b$: gains at low leverage are offset beyond a threshold (increasing with $z$) by higher default risk, consistent with debt overhang.
+With $\eta=1$, surfaces compress slightly—most visibly at low $z$, high $b$—indicating tighter effective constraints.
+% --------- Macro state（Best）---------
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{image/variable_distributions_macro_rational_1.png}
+  \caption{\textbf{Macro State Distributions (Best).}
+  Empirical distributions of $\Delta K_F$ (\texttt{deltaKF}), $\Delta C_F$ (\texttt{deltacf}), 
+  $\Delta \widehat{CF}$ (\texttt{deltaHatCF}), and the SDF $M$.}
+  \label{fig:macro_best}
+\end{figure}
+
+Figure~\ref{fig:macro_best} shows unimodal growth distributions with modest asymmetry:
+$\Delta K_F$ and $\Delta\widehat{CF}$ lean left, whereas $\Delta C_F$ is right-shifted.
+The SDF $M$ is strictly positive with mean $\mathbb{E}[M]=0.977$, which satisfies the calibration constraint $\mathbb{E}[M]\in[0.975,1]$.
+By the Euler equation $1=\mathbb{E}[M]\,R_f$, this corresponds to an implied gross risk-free rate
+$R_f \approx 1/\mathbb{E}[M] \approx 1/0.977 \simeq 1.0235$ per quarter ($r_f \simeq 2.35\%$).
+
+
+% --------- Loss 分布：热力图 + |loss|（Best）---------
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{image/Loss_Heatmap_None_1.png}
+  \caption{\textbf{Bellman Residuals Landscape (Best).}
+  Heatmap of the bellman residuals over $(b,z)$; hotspots typically align with high z value or default boundaries.}
+  \label{fig:loss_heatmap_best}
+\end{figure}
+
+Two bright zones dominate Figure~\ref{fig:loss_heatmap_best}.
+\textbf{(i) Bankruptcy boundary:} a ridge of large residuals forms along the default boundary where constraints (default/refinancing) toggle the policy. Local policy kinks and state switching make the Bellman operator less smooth, so small sampling noise produces relatively large residual spikes.
+\textbf{(ii) High-$z$ band (largely independent of $b$):} errors rise again at large productivity. Equity value $P$ increases markedly with $z$, so Bellman residuals measured in \emph{levels} tend to be larger in high-$P$ states even when \emph{relative} errors are small. Sparse visitation of the tail (high-$z$) region can further exacerbate approximation error and gradient variance.
+Outside these two zones the surface remains flat, indicating few hard-to-price states.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{image/Loss_Abs_Distribution_1.png}
+  \caption{\textbf{Distribution of Absolute Bellman Residuals (Best).}
+  Histogram/KDE of $|\text{Bellman Residuals}|$ across sampled states.}
+  \label{fig:loss_absdist_best}
+\end{figure}
+
+In figure ~\ref{fig:loss_absdist_best}, over half (>50\%) of the sampled states exhibit small errors with $|\text{Bellman Residuals}|\in[0,0.1]$, and the right tail is thin, mirroring the small hotspot area in Figure~\ref{fig:loss_heatmap_best}.
+
+
+% =========================================================
+\subsection{Second-best Configuration}
+
+% --- 2) Prediction–realization scatter (second-best) ---
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{image/Metrics_Combined_2.png}
+  \caption{\textbf{Prediction vs.\ realization (second-best; final episode).}}
+  \label{fig:scatter_second}
+\end{figure}
+
+
+Compared with Figure~\ref{fig:scatter_best}, the $\widehat{c}$ panel in Figure~\ref{fig:scatter_second} shows a very similar fit: $R^2$ is marginally lower (0.9256 vs.\ 0.9279) while SMAPE is slightly better (0.0596 vs.\ 0.0643). Dispersion around the 45$^\circ$ line and the mild lower-tail underprediction are present in both runs with no material amplification. For $\ln K$, both panels adhere essentially perfectly to the 45$^\circ$ line ($R^2\!\approx\!1.0000$ in both), with a negligible SMAPE change ($10^{-4}$ vs.\ $2\times10^{-4}$). 
+
+
+
+% --- 3) Policy & value surfaces (second-best) ---
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{image/model_surface_eta_0_2.png}\\[3pt]
+  \includegraphics[width=0.95\textwidth]{image/model_surface_eta_1_2.png}
+  \caption{\textbf{Policy and value functions (second-best).}}
+  \label{fig:policy_value_second}
+\end{figure}
+
+Relative to Figure~\ref{fig:policy_value_best}, the second-best surfaces in Figure~\ref{fig:policy_value_second} preserve the same monotonicities in $z$ and $b$, but differ in level and state-responsiveness. 
+First, equity and continuation values are uniformly lower in the second-best run: the peaks of $P$ (and $P^I,P^0$) are about $0.8$ for $\eta=0$ and $1.0$ for $\eta=1$, versus roughly $1.6$ and $1.8$ in the best run, with attenuated curvature near the default boundary. 
+Second, the policy maps shift upward: \texttt{bp0} is almost state-invariant around $0.496$ (cf.\ $\approx0.481$ with visible curvature in the best run), and \texttt{bpl} is higher overall (about $0.473$–$0.479$ vs.\ $0.451$–$0.452$). 
+The $Q$ surface remains monotone in $z$ and saturating in $b$ in both runs, with only minor level differences. 
+Taken together, the second-best configuration prescribes higher post-decision leverage—especially in the interior—yet delivers lower value surfaces, indicating more conservative valuation and weaker state responsiveness around the boundary.
+
+
+
+% --- 4) Macro-state distributions (second-best) ---
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{image/variable_distributions_macro_rational_2.png}
+  \caption{\textbf{Macro-state distributions (second-best).}}
+  \label{fig:macro_second}
+\end{figure}
+
+Figure~\ref{fig:macro_second} largely mirrors Figure~\ref{fig:macro_best} in center and skewness of the growth series.
+Dispersions are marginally tighter across variables, and the SDF’s right tail is visibly lighter.
+The mean $\mathbb{E}[M]=0.9838$ also meets the $[0.975,1]$ constraint and implies
+$R_f \approx 1/\mathbb{E}[M] \approx 1/0.9838 \simeq 1.0165$ per quarter ($r_f \simeq 1.65\%$).
+
+
+
+% --- 5) Loss landscape (second-best) ---
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{image/Loss_Heatmap_None_2.png}
+  \caption{\textbf{Loss landscape (second-best).}}
+  \label{fig:loss_heatmap_second}
+\end{figure}
+
+Relative to Figure~\ref{fig:loss_heatmap_best}, Figure~\ref{fig:loss_heatmap_second} preserves the same two loci of Bellman–residual concentration (the bankruptcy ridge in $\bar z\in\{0,1\}$ and the high-$z$ band), but the error geometry differs. 
+In the \emph{best} run, residuals are dominated by a few \emph{isolated, high-magnitude spikes} on an otherwise dark background: most states are near zero, and only rare points flare up near the boundary or at very high $z$. 
+In the \emph{second-best} run, those extreme spikes are damped, yet the \emph{background is elevated and more widespread}: the ridge is thicker and the high-$z$ band is uniformly brighter, indicating many more states with moderate residuals. 
+
+
+
+
+% --- 6) Absolute-loss distribution (second-best) ---
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\textwidth]{image/Loss_Abs_Distribution_2.png}
+  \caption{\textbf{Absolute-loss distribution (second-best).}}
+  \label{fig:loss_absdist_second}
+\end{figure}
+
+
+Compared with Figure~\ref{fig:loss_absdist_best}, the second-best distributions place \emph{less} mass near zero: the spike at $|\text{Bellman residual}|=0$ is visibly lower and the empirical CDF reaches $0.9$ at a \emph{larger} residual level in both panels (loss$_{P0}$ and loss$_{PI}$). 
+Although the upper support is slightly shorter, density is thicker in the $0.1$–$0.5$ range, indicating a heavier mid-tail. 
+This pattern is consistent with the heatmap: extreme spikes are damped, but a higher error floor spreads across more states, yielding fewer near-zero residuals while keeping the macro targets essentially unchanged.
+
+
+
+
+
+
+\section{Conclusion}
+
+We propose a deep learning framework for solving asset pricing models with leverage and default, capable of jointly estimating firm value, bond price, and optimal debt policy under stochastic macro-financial environments. The model integrates adversarial training, conditional flow-based sampling, and structured value networks to effectively capture nonlinear dynamics, firm heterogeneity, and general equilibrium constraints—challenges often intractable in traditional analytical approaches.
+
+We design a Conditional Skew-Flow module that flexibly generates state-dependent initial leverage distributions for firms, capturing empirical features such as right-skewness and cross-sectional dispersion. The learned equity and bond value functions exhibit economically consistent behaviors: equity value increases with productivity and decreases with leverage, while bond value displays an inverted-U relationship with leverage. Moreover, the optimal policy function reflects endogenous debt aversion and dynamic adjustment to firm fundamentals.
+
+Overall, the proposed framework demonstrates strong empirical performance and economic interpretability, offering a robust foundation for future research in deep structural asset pricing, macro-finance simulations, and policy evaluation.
+% ...existing code...
+
+
+\bibliography{references}
+
+\appendix
+\renewcommand{\theequation}{\Alph{section}.\arabic{equation}}
+\setcounter{equation}{0}
+
+
+\section{Appendix}
+
+\subsection{State Simulation Process}
+
+This section details how to sample all firm-level microstates and macroeconomic states at each period $t$, and how to simulate their intertemporal dynamic evolution (assuming the policy function is known). The procedure includes two phases: the generation of initial-period states and the multi-period path simulation.
+
+\subsubsection{Initial Sampling Procedure at $t_0$}
+
+At the initial period $t_0$, we perform the following steps to generate firm-level and macroeconomic states:
+
+\paragraph{\textbf{Initialize firm-level microstates:}}
+
+For each firm $i = 1, \ldots, n_0$:
+      \begin{itemize}
+        \item Sample $z_{i,t-1}$ from the stationary distribution and update to $z_{i,t}$ based on the dynamic process;
+        \item Sample the current leverage ratio $b_{i,t}$ from a specified random distribution;
+        \item Sample $\eta_{i,t}$ from a $\text{Bernoulli}(\zeta)$ distribution;
+        \item Construct the firm's micro-level feature vector:
+        \[
+        \text{feature}_{i,t}^{(0)} = (b_{i,t}, z_{i,t}, \eta_{i,t}).
+        \]
+      \end{itemize}
+
+\paragraph{\textbf{Sample and update macroeconomic state:}}
+  \begin{itemize}
+    \item Sample $x_{t-1}$ from the stationary distribution and obtain $x_t$ via the macro dynamic process.
+  \end{itemize}
+  
+\paragraph{\textbf{Concatenate micro- and macro-level features:}}
+
+\begin{itemize}
+    \item Combine $x_t$ with each firm's micro features to obtain:
+    \[
+    \text{feature}_{i,t}^{(1)}.
+    \]
+  \end{itemize}
+  
+\paragraph{\textbf{Compute predicted consumption and capital:}}
+
+\begin{itemize}
+  \item Construct the system-level input:
+  \[
+  x = \left(x_t,\, b_{i,t}^{(1:N)},\, z_{i,t}^{(1:N)}\right) \in \mathbb{R}^{2N+1},
+  \]
+  and feed it into the $FC_2$ network;
+  \item Output the macro predictions:
+  \[
+  \hat{c}_t^{\text{cal}}, \quad \ln K_t^{\text{cal}}.
+  \]
+\end{itemize}
+
+\paragraph{\textbf{Form complete firm-level inputs:}}
+
+\begin{itemize}
+  \item Merge the macro predictions to obtain:
+  \[
+  \text{feature}_{i,t}^{(2)} = (b_{i,t}, z_{i,t}, \eta_{i,t}, x_t, \hat{c}_t^{\text{cal}}, \ln K_t^{\text{cal}}).
+  \]
+\end{itemize}
+
+\paragraph{\textbf{Forward pass through neural network:}}
+
+\begin{itemize}
+  \item Feed $\text{feature}_{i,t}^{(2)}$ into the network modules to obtain:
+  \[
+  Q_{i,t},\; b'_{i,t},\; P^0_{i,t},\; P^I_{i,t},\; P_{i,t},\; \bar{z}_{i,t},\; \bar{i}_{i,t}.
+  \]
+\end{itemize}
+
+\paragraph{\textbf{Compute macroeconomic aggregates:}}
+
+\begin{itemize}
+  \item Aggregate over all firms to compute:
+  \begin{align}
+      Y_t &= \sum_{i=1}^n \exp(x_t + z_{i,t}) \cdot K_{i,t}, \\
+      \Phi_t &= \sum_{i=1}^n (1 - \phi)(1 + \exp(x_t + z_{i,t})) \cdot K_{i,t} \cdot \bar{z}_{i,t}, \\
+      I_t &= \sum_{i=1}^n \left( i_{i,t} \cdot K_{i,t} \cdot \bar{i}_{i,t} - (1 - \bar{z}_{i,t}) K_{i,t} + \delta K_{i,t} \right), \\
+      C_t &= Y_t - I_t - \chi \Phi_t.
+  \end{align}
+
+  \item Compute normalized log consumption for use in network input:
+  \begin{align}
+      \hat{c}_t &= \ln \left( \frac{C_t}{K_t} \right) = \ln C_t - \ln K_t, \\
+      \ln K_t &= \ln \left( \sum_{i=1}^{n} K_{i,t} \right).
+  \end{align}
+\end{itemize}
+
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+    node distance=0.6cm and 1cm,
+    every node/.style={draw, align=center, rounded corners, font=\small, minimum height=1cm, text width=4.8cm},
+    arrow/.style={->, thick}
+]
+
+\node (z_t) {Sample $z_{i,t-1}$ from the stationary distribution \\ $\Rightarrow$ Update to $z_{i,t}$};
+\node[right=of z_t,  xshift=-0.5cm] (b_t) {Sample $b_{i,t}$ from Beta distribution};
+\node[right=of b_t,  xshift=-0.5cm] (eta_t) {Sample $\eta_{i,t}$ from $\text{Bernoulli}(\zeta)$};
+
+\node[below=of b_t] (f0) {Construct firm-level feature $\text{feature}_{i,t}^{(0)}$ \\ $(b_{i,t}, z_{i,t}, \eta_{i,t})$};
+
+\node[left=1cm of f0] (x_t) {Sample $x_{t-1}$ from stationary dist. \\ $\Rightarrow$ Update to $x_t$};
+
+\node[below=of f0] (f1) {Concatenate macro and micro states \\ Form $\text{feature}_{i,t}^{(1)}$ \\ $(b_{i,t}, z_{i,t}, \eta_{i,t}, x_t)$};
+
+\node[below=of f1] (fc2) {Compute system-level input $x_{\text{agg}}$ \\ Feed into $FC_2$ to obtain \\ $(\hat{c}_t^{\text{cal}}, \ln K_t^{\text{cal}})$};
+
+\node[below=of fc2] (f2) {Concatenate $\hat{c}_t^{\text{cal}}, \ln K_t^{\text{cal}}$ \\ Form $\text{feature}_{i,t}^{(2)}$ \\ $(b_{i,t}, z_{i,t}, \eta_{i,t}, x_t, \hat{c}_t^{\text{cal}}, \ln K_t^{\text{cal}})$};
+
+\node[below left=of f2, xshift=1cm] (val) {Feed into Value Net \\ Output: \\ $Q_t, P_t, P^0_t, P^I_t$};
+\node[below right=of f2, xshift=-1cm] (pol) {Feed into Policy Net \\ Output: \\ $b'_{i,t}, \bar{z}_{i,t}, \bar{i}_{i,t}$};
+
+\node[below=2.5cm of fc2, yshift=-2.6cm] (agg_t) {Aggregate firm-level outputs \\ Compute $C_t$, $K_t$};
+
+% Arrows
+\draw[arrow] (z_t) -- (f0);
+\draw[arrow] (b_t) -- (f0);
+\draw[arrow] (eta_t) -- (f0);
+\draw[arrow] (x_t) -- (f1);
+\draw[arrow] (f0) -- (f1);
+\draw[arrow] (f1) -- (fc2);
+\draw[arrow] (fc2) -- (f2);
+\draw[arrow] (f2) -- (val);
+\draw[arrow] (f2) -- (pol);
+\draw[arrow] (val) -- (agg_t);
+\draw[arrow] (pol) -- (agg_t);
+
+\end{tikzpicture}
+\caption{Initial sampling and prediction flowchart at time $t_0$}
+\label{fig:init_sampling}
+\end{figure}
+
+
+
+\subsubsection{Intertemporal Sampling Procedure ($t_0 \rightarrow t_1$)}
+
+\paragraph{\textbf{Determine firm survival status:}}
+
+\begin{itemize}
+  \item If $z_{i,t} < \bar{z}_{i,t}$, the firm is considered bankrupt. In this case, at period $t+1$:
+  \[
+  Q_{i,t+1} = \phi e^{x_t + z_{i,t}},
+  \]
+  and other states are carried over unchanged from the previous period.
+\end{itemize}
+
+\paragraph{\textbf{Update states for surviving firms:}}
+
+\begin{itemize}
+  \item If firm $i$ is not bankrupt:
+  \begin{itemize}
+    \item Investment decision:
+    \[
+    K_{i,t+1} = 
+    \begin{cases}
+      g \cdot K_{i,t}, & \text{if } i < \bar{i}_{i,t}, \\
+      K_{i,t}, & \text{otherwise};
+    \end{cases}
+    \]
+    \item Update leverage:
+    \[
+    b_{i,t+1} = \eta b'_{i,t} + (1 - \eta) b_{i,t};
+    \]
+    \item Update productivity: sample new $z_{i,t+1}$;
+    \item Resample $\eta_{i,t+1} \sim \text{Bernoulli}(\zeta)$.
+  \end{itemize}
+\end{itemize}
+
+\paragraph{\textbf{Update macroeconomic state:}}
+
+\begin{itemize}
+  \item Update the macro state:
+  \[
+  x_{t+1}.
+  \]
+\end{itemize}
+
+\paragraph{\textbf{Reconstruct inputs and perform forward prediction:}}
+
+\begin{itemize}
+  \item Construct firm-level feature:
+  \[
+  \text{feature}_{i,t+1}^{(1)} = (b_{i,t+1}, z_{i,t+1}, \eta_{i,t+1}, x_{t+1});
+  \]
+  \item Construct macro input:
+  \[
+  x_{t+1}^{\text{agg}} = (x_{t+1}, x_t, \mathbb{E}[b_{i,t+1}], \mathbb{E}[b_{i,t+1}^2], \ldots, \mathbb{E}[b_{i,t+1}^5]),
+  \]
+  and feed into $FC_2$ to obtain:
+  \[
+  \hat{c}_{t+1}^{\text{cal}}, \quad \ln K_{t+1}^{\text{cal}};
+  \]
+  \item Merge to form full input:
+  \[
+  \text{feature}_{i,t+1}^{(2)},
+  \]
+  and feed into the neural networks to predict:
+  \[
+  Q_{i,t+1},\; b'_{i,t+1},\; P^0_{i,t+1},\; P^I_{i,t+1},\; P_{i,t+1},\; \bar{z}_{i,t+1},\; \bar{i}_{i,t+1}.
+  \]
+\end{itemize}
+
+\paragraph{\textbf{Aggregate macro variables:}}
+
+\begin{itemize}
+  \item Compute macro variables:
+  \[
+  C_{t+1}, \quad K_{t+1}.
+  \]
+\end{itemize}
+
+
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+    node distance=0.6cm and 1cm,
+    every node/.style={draw, align=center, rounded corners, font=\small, minimum height=1cm, text width=4.8cm},
+    arrow/.style={->, thick}
+]
+
+\node (k_next) {Update $K_{i,t+1}$ based on $\bar{i}_{i,t}$ \\ (investment decision)};
+\node[right=of k_next] (z_next) { Update $z_{i,t+1}$ };
+\node[right=of z_next] (b_next) {Update $b_{i,t+1}$ based on $b'_{i,t}$};
+
+\node[above=4.5cm of z_next, draw=none, font=\bfseries] (sep) {--- Transition to $t+1$ ---};
+\node[below=0.5cm of sep] (judge) {Check bankruptcy: \\ If $z_{i,t} \leq \bar{z}_{i,t}$, set $Q_{i,t+1} = \phi(1 - \delta + \exp(x_t + z_{i,t}))$ \\ and keep other states unchanged; \\ if $z_{i,t} \geq \bar{z}_{i,t}$, continue with next steps};
+
+\node[below=of z_next] (f1_next) {Construct $feature^{(1)}_{i, t+1}$ \\ $(b_{i,t+1}, z_{i,t+1}, \eta_{i,t+1}, x_{t+1})$};
+
+\node[below=of f1_next] (fc2_next) {Compute $x_{\text{agg}}$ \\ Input into $FC_2$ \\ Output $(\hat{c}_{t+1}^{\text{cal}}, \ln K_{t+1}^{\text{cal}})$};
+
+\node[below=of fc2_next] (f2_next) {Concatenate $\hat{c}, \ln K$ \\ to form $feature^{(2)}_{i, t+1}$};
+
+\node[below left=of f2_next, xshift=-0.2cm] (val_next) {Input to Value Net};
+\node[below right=of f2_next, xshift=0.2cm] (pol_next) {Input to Policy Net};
+
+\node[below=1cm of fc2_next, yshift=-2cm] (agg_next) {Aggregate to obtain \\ $C_{t+1}, K_{t+1}$};
+
+% Arrows
+\draw[arrow] (sep) -- (judge);
+\draw[arrow] (judge) -- (k_next);
+\draw[arrow] (judge) -- (z_next);
+\draw[arrow] (judge) -- (b_next);
+\draw[arrow] (k_next) -- (f1_next);
+\draw[arrow] (z_next) -- (f1_next);
+\draw[arrow] (b_next) -- (f1_next);
+\draw[arrow] (f1_next) -- (fc2_next);
+\draw[arrow] (fc2_next) -- (f2_next);
+\draw[arrow] (f2_next) -- (val_next);
+\draw[arrow] (f2_next) -- (pol_next);
+\draw[arrow] (val_next) -- (agg_next);
+\draw[arrow] (pol_next) -- (agg_next);
+
+\end{tikzpicture}
+\caption{Intertemporal Transition Process at $t+1$}
+\end{figure}
+
+\end{document}
+

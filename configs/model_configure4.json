@@ -1,0 +1,95 @@
+{
+  "initial_type": "initialize",  
+
+  "model_path": {
+      "shared_model": "shared_model_parameters_epoch_3.pth",
+      "combined_model": "combined_model_parameters_epoch_3.pth",
+      "SDF_model": "SDF_model_parameters_epoch_3.pth",
+      "FC_model": "FC_model_parameters_epoch_3.pth"
+  },
+
+  "model": {
+      "input_sizeQ": 5,
+      "hidden_sizeQ": 128,
+      "input_sizebp0": 5,
+      "hidden_sizebp0": 128,
+      "input_sizebpI": 7,
+      "hidden_sizebpI": 128,
+      "input_sizeP0": 5,
+      "hidden_sizeP0": 128,
+      "input_sizePI": 7,
+      "hidden_sizePI": 128,
+      "output_size": 1,
+      "input_sizeSDF": 3,
+      "hidden_sizeSDF": 1024,
+      "output_sizeSDF": 1,
+      "input_sizeFC1": 6,
+      "hidden_sizeFC1": 256,
+      "output_sizeFC1": 2,
+      "input_sizeFC2": 203,
+      "hidden_sizeFC2": 256,
+      "output_sizeFC2": 2,
+      "input_sizeBari": 6,
+      "hidden_sizeBari": 128,
+      "output_sizeBari": 1,
+      "input_sizeBarz": 6,
+      "hidden_sizeBarz": 128,
+      "output_sizeBarz": 1
+  },
+  
+  
+    "optimizer": {
+        "SDF" : {
+        "lr" : 1e-3,
+        "weight_decay" : 1e-3
+      },
+        "P0" : {
+        "lr" : 1e-3,
+        "weight_decay" : 1e-3
+      },
+          "PI" : {
+        "lr" : 1e-3,
+        "weight_decay" : 1e-3
+      },
+          "bp0" : {
+        "lr" : 1e-3,
+        "weight_decay" : 1e-3
+      },
+        "FC1" : {
+        "lr" : 1e-3,
+        "weight_decay" : 1e-3
+      },
+        "FC2" : {
+          "lr" : 1e-3,
+          "weight_decay" : 1e-3
+      },
+        "bpI" : {
+        "lr" : 1e-2,
+        "weight_decay" : 1e-3
+      },
+        "Q" : {
+        "lr" : 1e-3,
+        "weight_decay" : 1e-3
+      },
+        "Bari": {
+        "lr": 1e-3,
+        "weight_decay": 1e-3
+      },
+        "Barz": {
+        "lr": 1e-2,
+        "weight_decay": 1e-3
+      }
+  },
+
+  "train_parameter":{
+      "epoch_out_num" : 20,
+      "time_step_length" : 30,
+      "truncate_num" : 5,
+      "time_steps_num" : 300,
+      "epoch_in_num" : 10,
+      "outside_epoch_num": 20,
+      "model_saving_frequency": 1
+    }
+      
+  
+}

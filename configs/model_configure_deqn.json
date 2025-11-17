@@ -1,0 +1,165 @@
+{
+  "initial_type": "initialize",
+  "description": "DEQN方法配置文件 - 使用精确期望计算（700个联合状态）",
+
+  "model_path": {
+      "shared_model": "shared_model_deqn_epoch_3.pth",
+      "combined_model": "combined_model_deqn_epoch_3.pth",
+      "SDF_model": "sdf_model_deqn_epoch_3.pth",
+      "FC_model": "FC_model_deqn_epoch_3.pth"
+  },
+
+  "model": {
+      "input_sizeQ": 5,
+      "hidden_sizeQ": 128,
+      "input_sizebp0": 5,
+      "hidden_sizebp0": 128,
+      "input_sizebpI": 7,
+      "hidden_sizebpI": 128,
+      "input_sizeP0": 5,
+      "hidden_sizeP0": 128,
+      "input_sizePI": 7,
+      "hidden_sizePI": 128,
+      "output_size": 1,
+
+      "comment_sdf": "SDF模型对DEQN很重要，会被训练",
+      "input_sizeSDF": 3,
+      "hidden_sizeSDF": 1024,
+      "output_sizeSDF": 1,
+
+      "input_sizeFC1": 6,
+      "hidden_sizeFC1": 256,
+      "output_sizeFC1": 2,
+      "input_sizeFC2": 203,
+      "hidden_sizeFC2": 256,
+      "output_sizeFC2": 2,
+
+      "input_sizeBari": 6,
+      "hidden_sizeBari": 128,
+      "output_sizeBari": 1,
+      "input_sizeBarz": 6,
+      "hidden_sizeBarz": 128,
+      "output_sizeBarz": 1
+  },
+
+  "optimizer": {
+      "comment": "DEQN使用较小学习率，因为梯度更稳定（精确期望）",
+
+      "Q": {
+          "lr": 5e-4,
+          "weight_decay": 1e-4,
+          "comment": "债券定价Q函数"
+      },
+
+      "P0": {
+          "lr": 5e-4,
+          "weight_decay": 1e-4,
+          "comment": "权益定价P0（无投资）"
+      },
+
+      "PI": {
+          "lr": 5e-4,
+          "weight_decay": 1e-4,
+          "comment": "权益定价PI（含投资）"
+      },
+
+      "bp0": {
+          "lr": 5e-4,
+          "weight_decay": 1e-4,
+          "comment": "债券策略bp0"
+      },
+
+      "bpI": {
+          "lr": 5e-4,
+          "weight_decay": 1e-4,
+          "comment": "债券策略bpI"
+      },
+
+      "SDF": {
+          "lr": 1e-5,
+          "weight_decay": 1e-5,
+          "comment": "SDF模型学习率较低，避免过度拟合"
+      },
+
+      "FC1": {
+          "lr": 1e-3,
+          "weight_decay": 1e-3,
+          "comment": "市场聚合函数FC1"
+      },
+
+      "FC2": {
+          "lr": 1e-3,
+          "weight_decay": 1e-3,
+          "comment": "市场聚合函数FC2"
+      },
+
+      "Bari": {
+          "lr": 5e-4,
+          "weight_decay": 1e-4,
+          "comment": "投资阈值策略"
+      },
+
+      "Barz": {
+          "lr": 5e-4,
+          "weight_decay": 1e-4,
+          "comment": "退出阈值策略"
+      }
+  },
+
+  "deqn_settings": {
+      "comment": "DEQN特定设置",
+      "use_deqn": true,
+      "num_joint_states": 700,
+      "num_x_states": 5,
+      "num_z_states": 7,
+      "num_i_states": 10,
+      "use_vectorized": true,
+      "sdf_trainable": true,
+      "comment_triplet": "暂时保留三元组结构以兼容现有数据流"
+  },
+
+  "train_parameter": {
+      "comment": "DEQN训练参数 - 可以使用更大batch和更长训练",
+
+      "epoch_out_num": 30,
+      "time_step_length": 50,
+      "truncate_num": 5,
+      "time_steps_num": 500,
+      "epoch_in_num": 15,
+      "outside_epoch_num": 30,
+      "model_saving_frequency": 1,
+
+      "comment_batch": "DEQN内存占用大（700个状态），batch_size建议≤16",
+      "batch_size": 8,
+
+      "comment_gradient": "梯度裁剪和自动降温设置",
+      "clip_max_norm": 5.0,
+      "use_episode_guard": true,
+      "use_auto_cooldown": true,
+      "blowup_ratio": 100.0,
+      "cooldown_factor": 0.5,
+      "lr_floor": 1e-6,
+
+      "comment_save": "模型保存间隔（epochs）",
+      "save_interval": 50
+  },
+
+  "scheduler": {
+      "comment": "学习率调度器配置",
+      "type": "ReduceLROnPlateau",
+      "patience": 20,
+      "factor": 0.5,
+      "min_lr": 1e-6,
+      "threshold": 0.01,
+      "comment_reason": "DEQN损失更稳定，可以使用更耐心的调度器"
+  },
+
+  "loss_weights": {
+      "comment": "多任务损失权重（可选）",
+      "alpha_Q": 1.0,
+      "alpha_P0": 1.0,
+      "alpha_PI": 1.0,
+      "alpha_policy": 0.1,
+      "comment_reason": "初期可能需要调整权重以平衡不同损失"
+  }
+}
